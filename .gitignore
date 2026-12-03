@@ -17,3 +17,5 @@ R_old_archived
 _to_delete_staging
 _stage21
 Claude outputs
+_targets/
+docs/index_files/
