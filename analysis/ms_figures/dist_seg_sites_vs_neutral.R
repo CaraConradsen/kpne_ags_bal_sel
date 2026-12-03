@@ -2,7 +2,7 @@
 
 draw_neutrality_dist <- function(){
 
-par(mar = c(4, 5, 2, 1),   # lines, smaller because pointsize is 7
+par(mar = c(4, 5, 2, 1),
     tcl = -0.25, xpd = TRUE,                    # shorter ticks
     cex.axis = 0.9, cex.lab = 1)
 
@@ -24,7 +24,6 @@ close.screen(1)
 
 screen(2)
 
-# source("./analysis/09_emprical_vs_neutral_dist/plot_seg_sites_per_site.R")
 source("./analysis/09_emprical_vs_neutral_dist/plot_seg_sites_per_site.R")
 mtext("b", side = 3, adj = -0.15, font = 2)
 
@@ -44,6 +43,15 @@ png(paste0(outdir_fig,"/dist_seg_sites_vs_neutral.png"),
 
 draw_neutrality_dist(); dev.off()
 
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/dist_seg_sites_vs_neutral.pdf"),
+          width = 180 / 25.4, height = 85 / 25.4,
+          pointsize = 7, family = "Arial")
+
+draw_neutrality_dist(); dev.off()
+
+#EPS
 
 cairo_ps(paste0(outdir_fig, "/ms_eps/dist_seg_sites_vs_neutral.eps"),
          width = 180 / 25.4, height = 85 / 25.4,

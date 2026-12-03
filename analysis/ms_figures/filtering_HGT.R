@@ -33,11 +33,7 @@ fit <- euler(
 
 # plot -----------------------------------------------------------------
 
-
-png(paste0(outdir_fig,"/filtering_plot.png"),
-    width = 16, height = 18.5, units = "cm", res = 300,
-    pointsize = 11, type = "cairo")
-
+draw_filtering <- function(){
 
 split.screen(rbind(c(0.0125, 0.475, 0.7, 1),
                    c(0.5, 1, 0.745, 0.97),
@@ -234,5 +230,29 @@ close.screen(7)
 
 close.screen(all.screens=TRUE)
 
-dev.off()
+}
+
+#PNG
+
+png(paste0(outdir_fig,"/filtering_plot.png"),
+    width = 16, height = 18.5, units = "cm", res = 300,
+    pointsize = 11, type = "cairo")
+
+draw_filtering(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/filtering_plot.pdf"),
+          width = 16 / 2.54, height = 18.5 / 2.54,
+          pointsize = 11, family = "Arial")
+
+draw_filtering(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/filtering_plot.eps"),
+         width = 16 / 2.54, height = 18.5 / 2.54,
+         pointsize = 11, family = "Arial")
+
+draw_filtering(); dev.off()
 

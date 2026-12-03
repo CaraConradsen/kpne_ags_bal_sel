@@ -208,30 +208,43 @@ plot_panelA <- function(long, gname, focal = "ST307", seedy = 11) {
   
 }
 
-# # Interesting candidates
-# # Interesting candidates: 2 pages x 9 panels -> _1.png, _2.png
-png(paste0(outdir_fig, "/outlier_alleles_freqs_vary_env_%d.png"),
-    width = 23.85, height = 46.7, units = "cm", res = 300,
-    pointsize = 12, type = "cairo")
-
+# Interesting candidates
+draw_alleles_env <- function(){
 par(mfrow = c(5,1))
 for (i in seq_len(nrow(focal_dt))) {
   plot_panelA(long_focal[[focal_dt$gene_family[i]]], focal_dt$label[i])
 }
+}
 
-dev.off()
+#PNG
+
+png(paste0(outdir_fig, "/outlier_alleles_freqs_vary_env_%d.png"),
+    width = 23.85, height = 46.7, units = "cm", res = 300,
+    pointsize = 12, type = "cairo")
+
+draw_alleles_env(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/outlier_alleles_freqs_vary_env.pdf"),
+          width = 23.85 / 2.54, height = 46.7 / 2.54,
+          pointsize = 12, family = "Arial", onefile = TRUE)
+
+draw_alleles_env(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/outlier_alleles_freqs_vary_env_%d.eps"),
+         width = 23.85 / 2.54, height = 46.7 / 2.54,
+         pointsize = 12, family = "Arial", onefile = FALSE)
+
+draw_alleles_env(); dev.off()
 
 
 # ChrA --------------------------------------------------------------------
 
 
 
-
-# # Interesting candidates
-# # Interesting candidates: 2 pages x 9 panels -> _1.png, _2.png
-png(paste0(outdir_fig, "/ChrA_vary_env.png"),
-    width = 23.85, height = 11.675, units = "cm", res = 300,
-    pointsize = 12, type = "cairo")
 
 M <- as.matrix(dcast(long_focal[["g001058"]], allele_name ~ env_grp, value.var = "n", fill = 0),
                rownames = "allele_name")
@@ -268,6 +281,8 @@ cols <- c("#201158",unname(pal[seq_len(nrow(M))]))
 
 # cols <- c(palette.colors(nrow(Mtop), "Alphabet"), "#D2D2D2")
 wid  <- sqrt(n_per_env) / max(sqrt(n_per_env))
+
+draw_chrA_env <- function(){
 
 par(mar = c(8, 4.5, 3, 0.5))
 if (nb < 6) {
@@ -308,5 +323,29 @@ mtext(bquote(phantom(.(pre) * .(p1) * .(p2) * .(p3) * .(p4)) * .(p5) * phantom(.
 mtext(bquote(phantom(.(pre) * .(p1) * .(p2) * .(p3) * .(p4) * .(p5)) * .(p6)),
       3, line = 1.5, adj = -0.1, cex = 0.75, col = cols[6])
 
-dev.off()
+}
+
+#PNG
+
+png(paste0(outdir_fig, "/ChrA_vary_env.png"),
+    width = 23.85, height = 11.675, units = "cm", res = 300,
+    pointsize = 12, type = "cairo")
+
+draw_chrA_env(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/ChrA_vary_env.pdf"),
+          width = 23.85 / 2.54, height = 11.675 / 2.54,
+          pointsize = 12, family = "Arial")
+
+draw_chrA_env(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/ChrA_vary_env.eps"),
+         width = 23.85 / 2.54, height = 11.675 / 2.54,
+         pointsize = 12, family = "Arial")
+
+draw_chrA_env(); dev.off()
 

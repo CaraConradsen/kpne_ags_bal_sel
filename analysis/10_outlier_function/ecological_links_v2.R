@@ -1,9 +1,6 @@
 # Ecological distribution (v2)
-# The SPARK dataset records isolation origin (hospital vs non-hospital) and,
-# for human isolates, disease vs carriage. treeWAS tests whether AG presence
-# tracks either category beyond what the phylogeny explains, then we ask
-# whether significant genes are outliers or sit in an outlier co-occurrence
-# cluster (clean_coin_ags, from goldfinder.R).
+# treeWAS on isolation origin (hospital vs non-hospital) and, for human
+# isolates, disease vs carriage; then overlap with outliers and clean_coin_ags
 
 library(data.table)
 library(ape)
@@ -55,9 +52,7 @@ storage.mode(pa_all) <- "integer"
 tree <- ape::read.tree("./input_data/goldfinder/pang_gub_tree.newick")
 
 # treeWAS wrapper ---------------------------------------------------------
-# phen: 0/1 vector named by isolate. Tree is pruned to those isolates, snps
-# rows matched to sub_tree$tip.label, invariant genes dropped, and
-# n.snps.sim set from the filtered matrix.
+# phen: 0/1 vector named by isolate
 
 run_treewas <- function(phen) {
   sub_tree <- keep.tip(tree, names(phen))
@@ -87,8 +82,7 @@ run_treewas <- function(phen) {
   )
 }
 
-# significant genes from each test; treeWAS returns a character message
-# rather than a data.frame when a test finds nothing
+# significant genes from each test
 sig_genes <- function(out) {
   tests <- c("terminal", "simultaneous", "subsequent")
   res <- rbindlist(lapply(tests, function(t) {
@@ -159,6 +153,4 @@ check_sig <- function(sig) {
 check_sig(sig_hosp)
 check_sig(sig_dc)
 
-# Raw (non-phylogenetic) per-gene Fisher's tests were run in v1 and found
-# many hospital-associated genes; these are not reported because they do not
-# control for clonal structure. See ecological_links.R if needed.
+# non-phylogenetic Fisher's tests are in ecological_links.R

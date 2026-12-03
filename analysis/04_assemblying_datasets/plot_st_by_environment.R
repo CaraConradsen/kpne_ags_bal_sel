@@ -3,9 +3,7 @@
 # isolation source stacked within each bar. Source categories and colours
 # follow Fig. 1 of Thorpe et al. 2022 (Nat Microbiol 7:2054-2067).
 #
-# NOTE: the hex values below were read off the published legend, not supplied
-# by the authors, so they are approximations. They are kept in one named
-# vector so they can be corrected in a single place.
+# hex values approximated from the published legend
 
 spark_meta  <- "../SpARK data/spark_metadata.csv"   # relative to the project root
 min_n       <- 2                                    # STs below this are pooled as "Other"

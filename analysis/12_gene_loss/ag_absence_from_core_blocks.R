@@ -33,9 +33,7 @@ ag_loci <- ag_loci[order(-n_car_locus)][!duplicated(gene_family)]
 
 ag_loci[, c("anc_left", "anc_right") := tstrsplit(anchor, ":", fixed = TRUE)]
 
-# AGs without a resolved junction in any carrier. These sit outside every MSU
-# (msu is NA), e.g. ahead of the first or after the last anchor of an MSU,
-# where no Ai:Aj junction is defined. They cannot be assessed here.
+# AGs without a resolved junction in any carrier (outside every MSU)
 no_locus <- setdiff(set_1_ags, ag_loci$gene_family)
 length(no_locus)
 

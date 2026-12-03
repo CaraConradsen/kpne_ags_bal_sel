@@ -4,10 +4,8 @@
 # ########################################################## ####
 
 # Script purpose ####
-# Applies the annotation-quality criteria uniformly to every AG family tested,
-# so that the families highlighted in Fig. X are selected by stated rules and
-# not by inspection. Writes one row per tested family with each criterion as its
-# own column, so a reader can see what passed, what failed, and why.
+# Applies the annotation-quality criteria to every AG family tested.
+# One row per family, one column per criterion.
 
 # Criteria (see Methods):
 #  i.   >= 90% of per-locus annotations agree with each other and the consensus
@@ -71,8 +69,7 @@ top_prod <- anno[!is.na(product),
 fam <- merge(fam, top_prod, by = "gene_family", all.x = TRUE)
 fam[, top_frac := round(top_n / n_loci, 3)]
 
-# modal per-locus gene symbol, kept for the audit trail only; Bakta symbols are
-# transferred at protein-cluster level and are not used to assign identity
+# modal per-locus gene symbol, not used to assign identity
 top_gene <- anno[!is.na(gene) & gene != "",
                  .N, by = .(gene_family, gene)
                  ][order(gene_family, -N)
@@ -94,7 +91,6 @@ fam[, crit_ii_specific := !grepl(generic_pat, top_product,      ignore.case = TR
 
 
 # Criterion v: mobile element content ------------------------------------------------------
-# computed here because criteria iii and iv need the genome sets built below
 
 mge <- anno[, .(mge_frac   = round(mean(!is.na(phg_state) | !is.na(integron) |
                                         !is.na(ice) | !is.na(is_fam)), 3),

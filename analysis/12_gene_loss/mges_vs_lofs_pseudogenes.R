@@ -1,9 +1,8 @@
 
 # Two-panel version of plot_seg_sites_per_site.R
-# Panel a: all syntenic AGs (as before)
+# Panel a: all syntenic AGs
 # Panel b: same, with MGE-associated AGs removed
-# BH correction and Spearman's rho are recomputed within each panel, so panel b
-# is a standalone test on the reduced set rather than a subset of panel a's calls.
+# BH correction and Spearman's rho are recomputed within each panel
 
 alpha_fdr = 0.05
 

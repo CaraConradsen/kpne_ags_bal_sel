@@ -1,13 +1,9 @@
 
 # Allele frequencies by ST, for any accessory gene
-#
-# Sourced for its functions: it fixes no gene and draws nothing on source.
 #   gene_div()       Nei's gene diversity from a vector of allele counts
 #   collapse_st()    allele x ST counts for one gene, rare STs pooled
 #   plot_allele_st() stacked barplot of allele frequency within each ST
-#
-# Counts are read from allele_counts_by_ST.csv (ags_alleles_by_ST.R), which
-# translates every set 1 AG and tabulates peptide alleles against ST.
+# counts from allele_counts_by_ST.csv (ags_alleles_by_ST.R)
 
 if (!exists("allele_dt")) {
   allele_dt <- fread(paste0(outdir_dat, "/allele_counts_by_ST.csv"))
@@ -15,7 +11,6 @@ if (!exists("allele_dt")) {
 
 # Nei's gene diversity ----------------------------------------------------
 # H = (n / (n - 1)) * (1 - sum(p_i^2)), in count form (Nei 1987, eq. 8.4).
-# The probability that two copies drawn without replacement differ.
 
 gene_div <- function(n) {
   n <- n[n > 0]
@@ -32,8 +27,7 @@ collapse_st <- function(g_fam, min_n = 2, merge_lv = FALSE) {
   tab <- allele_dt[gene_family == g_fam]
   if (!nrow(tab)) stop("no allele counts for ", g_fam)
 
-  # named explicitly, so that any column a caller has added to allele_dt is
-  # not melted as though it were an ST
+  # ST columns only
   st_v <- grep("^ST", names(tab), value = TRUE)
 
   long <- melt(tab, id.vars = "allele_name", measure.vars = st_v,
@@ -61,11 +55,9 @@ collapse_st <- function(g_fam, min_n = 2, merge_lv = FALSE) {
 }
 
 # Plot --------------------------------------------------------------------
-# Bar width is proportional to sqrt(carriers), so the eye is not drawn to
-# the allele composition of an ST sampled once or twice.
+# bar width proportional to sqrt(carriers)
 
-# all but the ith piece replaced by a phantom of itself, so that coloured
-# fragments of one plotmath string stay in register
+# all but the ith piece replaced by a phantom
 mask_parts <- function(parts, i) {
   out <- NULL
   for (j in seq_along(parts)) {
@@ -98,8 +90,7 @@ plot_allele_st <- function(g_fam, gname = g_fam, min_n = 2, seedy = 21,
   pal <- c(hcl.colors(40, "Batlow"),
            hcl.colors(40, "Mako"))
 
-  # the three commonest alleles take fixed colours in every gene, so that p1,
-  # p2 and p3 read the same across panels; the rest are drawn from pal
+  # the three commonest alleles take fixed colours in every gene
   n_rest <- max(0, nrow(M) - length(top_cols))
   set.seed(seedy)
   cols <- c(top_cols, sample(pal, n_rest, replace = n_rest > length(pal)))
@@ -169,9 +160,7 @@ plot_allele_st <- function(g_fam, gname = g_fam, min_n = 2, seedy = 21,
 }
 
 # Shared bar scale --------------------------------------------------------
-# One width scale (sqrt carriers), one absolute gap and one x range for a set
-# of panels, taken from the panel with the widest row of bars. Pass the result
-# to plot_allele_st(st_scale = ). Panels must be drawn at equal plot widths.
+# one width scale, gap and x range across panels, for plot_allele_st(st_scale = )
 
 st_scale_for <- function(genes, min_n = 2, sp = 0.18) {
 

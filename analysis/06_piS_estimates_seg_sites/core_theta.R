@@ -196,9 +196,7 @@ fwrite(mut_rate, paste0(outdir_dat, "/core_mut_rate.csv"))
 # # remove additional fasta files
 # unlink(fasta_dir, recursive = TRUE)
 
-png(paste0(outdir_fig,"/2Nmu_estimators.png"),
-    width = 13, height = 15, units = "cm", res = 300,
-    pointsize = 14, type = "cairo")
+draw_2Nmu <- function(){
 
 # Plot comparison
 with(core_theta_dt,
@@ -216,7 +214,32 @@ abline(with(core_theta_dt,
        col = "red", lty = 2)
 text(0.12,0.09, "Watterson's θS ~ πS",
      col = "red", pos = 4)
-dev.off()
+
+}
+
+#PNG
+
+png(paste0(outdir_fig,"/2Nmu_estimators.png"),
+    width = 13, height = 15, units = "cm", res = 300,
+    pointsize = 14, type = "cairo")
+
+draw_2Nmu(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/2Nmu_estimators.pdf"),
+          width = 13 / 2.54, height = 15 / 2.54,
+          pointsize = 14, family = "Arial")
+
+draw_2Nmu(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/2Nmu_estimators.eps"),
+         width = 13 / 2.54, height = 15 / 2.54,
+         pointsize = 14, family = "Arial")
+
+draw_2Nmu(); dev.off()
 
 
 

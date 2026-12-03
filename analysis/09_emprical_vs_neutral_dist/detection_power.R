@@ -42,15 +42,34 @@ wall <- -log(bh_threshold / 2) # calculated from poisson E[S]
 sky <- "#3FB0E8"; fire <- "#B22222"
 
 
-# start plot --------------------------------------------------------------
-png(paste0(outdir_fig, "/deficit_detectability_range.png"),
-    width = 30, height = 14.25, units = "cm", res = 300, pointsize = 11,
-    type = "cairo")
-
-par(mfrow = c(1, 2), mar = c(4, 4, 3, 0.5), bty = "n")
-
 ##  how many AGs sit either side of the wall ------------------------
 h <- hist(log10(gene_pvals$expected_S), breaks = 60, plot = FALSE)
+
+# detectability limit -----------------------------------------------------
+det_lim <- copy(gene_pvals)
+
+det_lim[, testable := expected_S >= wall]
+det_lim[, deficit  := p_bh <= alpha_fdr & seg_sites < expected_S]
+
+# t(k) recovered from the gene table
+det_lim[, t_k := 2 * expected_S / (theta_hat * syn_sites)]
+tk <- det_lim[, .(t_k = as.numeric(median(t_k))), by = freq][order(freq)]
+tk[, L_min := 2 * wall / (theta_hat * t_k)]   # boundary: min length at each k
+
+L_med <- det_lim[, median(syn_sites)]
+k_med <- tk[L_min <= L_med][1]$freq
+
+cat(sprintf("BH critical value %.4g, E[S] = %.2f\n", bh_threshold, wall))
+cat(sprintf("median gene (%d syn sites) testable from k = %d\n", L_med, k_med))
+
+pal <- c(no = "grey80", yes = "grey10", def = "#F26C2A")
+
+
+
+# start plot --------------------------------------------------------------
+draw_detectability <- function(){
+
+par(mfrow = c(1, 2), mar = c(4, 4, 3, 0.5), bty = "n")
 
 plot(h, col = ifelse(h$mids < log10(wall), "grey80", sky), border = "white",
      xaxt = "n", main = "",
@@ -73,27 +92,6 @@ legend("topleft", bty="n",
        "P(S = 0)")
 
 mtext("a", side = 3, line = 0, adj = -0.15, font = 2, cex = 1.1)
-
-
-# detectability limit -----------------------------------------------------
-det_lim <- copy(gene_pvals)
-
-det_lim[, testable := expected_S >= wall]
-det_lim[, deficit  := p_bh <= alpha_fdr & seg_sites < expected_S]
-
-# t(k) recovered from the gene table
-det_lim[, t_k := 2 * expected_S / (theta_hat * syn_sites)]
-tk <- det_lim[, .(t_k = as.numeric(median(t_k))), by = freq][order(freq)]
-tk[, L_min := 2 * wall / (theta_hat * t_k)]   # boundary: min length at each k
-
-L_med <- det_lim[, median(syn_sites)]
-k_med <- tk[L_min <= L_med][1]$freq
-
-cat(sprintf("BH critical value %.4g, E[S] = %.2f\n", bh_threshold, wall))
-cat(sprintf("median gene (%d syn sites) testable from k = %d\n", L_med, k_med))
-
-pal <- c(no = "grey80", yes = "grey10", def = "#F26C2A")
-
 
 
 # a. the boundary in (k, L_syn) space
@@ -142,4 +140,28 @@ legend("topright", bty = "n", cex = 0.95,
                   "Low outlier", "detection boundary"))
 mtext("b", side = 3, line = 0, adj = -0.15, font = 2, cex = 1.1)
 
-dev.off()
+}
+
+#PNG
+
+png(paste0(outdir_fig, "/deficit_detectability_range.png"),
+    width = 30, height = 14.25, units = "cm", res = 300, pointsize = 11,
+    type = "cairo")
+
+draw_detectability(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/deficit_detectability_range.pdf"),
+          width = 30 / 2.54, height = 14.25 / 2.54,
+          pointsize = 11, family = "Arial")
+
+draw_detectability(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/deficit_detectability_range.eps"),
+         width = 30 / 2.54, height = 14.25 / 2.54,
+         pointsize = 11, family = "Arial")
+
+draw_detectability(); dev.off()

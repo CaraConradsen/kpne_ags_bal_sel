@@ -1,10 +1,8 @@
 # Protein variation against the synonymous backdrop
 
 q_cut   <- 0.05
-# H counts protein haplotypes and so rises with gene length; piN does not,
-# being per-site. use_resid replaces H with its residual from a loess on log
-# gene length, which puts the two protein measures on a comparable footing.
-# piN_H_piS_resid.R sets this and sources this file.
+# use_resid replaces H with its residual from a loess on log gene length,
+# set in piN_H_piS_resid.R
 use_resid <- if (exists("use_resid")) use_resid else FALSE
 span      <- 0.75
 iso     <- c(1, 0.5, 0.1)     # piN/piS lines drawn in (b)
@@ -32,16 +30,13 @@ pin  <- fread(paste0(outdir_dat, "/ag_piN_piS_dt.csv"),
 d <- pin[alle, on = .(gene_family), nomatch = 0]
 d[focal_dt, on = .(gene_family), short := i.short]
 
-# the cloud is left out, as in the H panels: k < 15% gives too few carriers
-# for either statistic to be worth plotting
+# cloud AGs excluded
 d <- d[is_cloud == "n" & !is.na(H) & !is.na(pi_n) & !is.na(pi_s)]
 
 cat(sprintf("shell & soft-core AGs with H and piN: %d  (excess %d, deficit %d, ns %d)\n",
             nrow(d), d[call=="high",.N], d[call=="low",.N], d[call=="ns",.N]))
 
-# the plotted protein-count measure, raw or length-residualised. The loess is
-# fitted over every AG in the panel set, then each row is drawn from it, so the
-# residual means the same thing in all three rows.
+# H raw or length-residualised
 if (use_resid) {
   d[, Hp := residuals(loess(H ~ log(gene_length), .SD, span = span))]
   H_lab  <- expression("Residual " * italic(H) * " (gene length removed)")
@@ -59,13 +54,9 @@ rho <- function(x, y) suppressWarnings(cor.test(x, y, method = "spearman"))
 fwrite(d, paste0(outdir_dat, "/ag_H_piN_piS_dt.csv"))
 
 # Figure --------------------------------------------------------------------
-# Three rows: the non-significant AGs as the reference, then the two kinds of
-# departure separately, because they behave nothing alike. Axes are free
-# between rows, since the deficit set spans a tenth of the diversity the other
-# two do and would otherwise sit in one corner. Ranges are therefore NOT
-# comparable row to row: read each row's shape, not its position.
+# rows: not significant, high and low outliers; axes free between rows
 
-# point area tracks pangenome frequency on a sqrt scale, as in allelic_diversity.R
+# point area tracks pangenome frequency on a sqrt scale
 cex_k <- function(k, lo = 0.30, hi = 1.45) {
   lo + (hi - lo) * (sqrt(k) - sqrt(min(d$k))) / (sqrt(max(d$k)) - sqrt(min(d$k)))
 }
@@ -105,8 +96,7 @@ draw_panel <- function(dd, xv, yv, xlab, ylab, xlim, ylim, row_lab = NULL) {
                                          "," ~ italic(P) ~ "=" ~ .(sprintf("%.2f", rho(x, y)$p.value)))))
 }
 
-# constant piN/piS is a line through the origin, so no log axis is needed and
-# the AGs with zero diversity stay on the plot
+# constant piN/piS lines through the origin
 add_iso <- function() {
   u <- par("usr")
   for (r in iso) {
@@ -124,9 +114,7 @@ rows <- list(list(sub = d[call == "ns"],   lab = "Not significant",   tags = c("
 
 # plot --------------------------------------------------------------------
 
-png(paste0(outdir_fig, "/piN_H_piS", suffix, ".png"),
-    width = 28, height = 20, units = "cm", res = 600,
-    pointsize = 12, type = "cairo")
+draw_piN_H_piS <- function(){
 
 layout(matrix(c(1,  2,  3, 10,
                 4,  5,  6, 10,
@@ -192,5 +180,29 @@ legend("left", inset = c(0.06, 0.0), xpd = TRUE, bty = "n", cex = 0.62,
        title = "Pangenome\nfrequency", title.adj = 0, title.cex = 0.62,
        legend = k_key)
 
-dev.off()
+}
+
+#PNG
+
+png(paste0(outdir_fig, "/piN_H_piS", suffix, ".png"),
+    width = 28, height = 20, units = "cm", res = 600,
+    pointsize = 12, type = "cairo")
+
+draw_piN_H_piS(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/piN_H_piS", suffix, ".pdf"),
+          width = 28 / 2.54, height = 20 / 2.54,
+          pointsize = 12, family = "Arial")
+
+draw_piN_H_piS(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/piN_H_piS", suffix, ".eps"),
+         width = 28 / 2.54, height = 20 / 2.54,
+         pointsize = 12, family = "Arial")
+
+draw_piN_H_piS(); dev.off()
 

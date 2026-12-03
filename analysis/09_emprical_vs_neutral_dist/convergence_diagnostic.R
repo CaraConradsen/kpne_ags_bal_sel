@@ -77,9 +77,7 @@ var_convergence <- rbindlist(var_convergence)
 
 # Plot --------------------------------------------------------------------
 
-png(paste0(outdir_fig,"/variance_of_subtree_variance.png"),
-width = 15.9, height = 9.25, units = "cm", res = 300,
-pointsize = 12, type = "cairo")
+draw_subtree_variance <- function(){
 
 par(mar = c(6,5,1,1))
 
@@ -124,4 +122,28 @@ legend("bottom",
        bty = "n",
        cex = 0.5)
 
-dev.off()
+}
+
+#PNG
+
+png(paste0(outdir_fig,"/variance_of_subtree_variance.png"),
+width = 15.9, height = 9.25, units = "cm", res = 300,
+pointsize = 12, type = "cairo")
+
+draw_subtree_variance(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/variance_of_subtree_variance.pdf"),
+          width = 15.9 / 2.54, height = 9.25 / 2.54,
+          pointsize = 12, family = "Arial")
+
+draw_subtree_variance(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/variance_of_subtree_variance.eps"),
+         width = 15.9 / 2.54, height = 9.25 / 2.54,
+         pointsize = 12, family = "Arial")
+
+draw_subtree_variance(); dev.off()

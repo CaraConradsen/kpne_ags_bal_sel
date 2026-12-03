@@ -131,9 +131,7 @@ setorder(pi_prod_lng, freq, seg_sites)
 pi_prod_lng[, cdf := cumsum(p), by = freq]
 fwrite(pi_prod_lng, file.path(outdir, sprintf("pi_prod_lng_m%d.csv", Ls_target)))
 
-## Quantiles. NOTE: which.max(cdf >= q) returns 1 when the condition is never
-## met, silently giving the smallest seg_sites instead of flagging the problem.
-## first_at() returns NA instead, so truncation shows up rather than hiding.
+## Quantiles, NA when a quantile is not reached
 first_at <- function(x, cdf, q) {
   i <- which(cdf >= q)
   if (length(i)) x[i[1L]] else NA_integer_

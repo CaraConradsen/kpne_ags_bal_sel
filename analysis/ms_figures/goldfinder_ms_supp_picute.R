@@ -4,10 +4,6 @@
 #   c  cluster 147 presence/absence heatmap
 #   d  phylogenetic D, simultaneous
 #   e  phylogenetic D, subsequent
-#
-# The D panels used to be drawn into screens 2 and 3, which already hold the
-# heatmaps, so they overwrote them and screens 4 and 5 stayed blank. The
-# screens are now passed explicitly.
 
 heat_1   <- "./output/figures/clusters_heatmaps/cluster_1.png"
 heat_2   <- "./output/figures/clusters_heatmaps/cluster_147.png"
@@ -30,11 +26,7 @@ draw_panel_png <- function(path, tag) {
 
 # plot -----------------------------------------------------------------
 
-
-png(paste0(outdir_fig,"/goldfinder_results.png"),
-    width = 17, height = 22,  units = "cm", res = 300,
-    pointsize = 11, type = "cairo")
-
+draw_goldfinder_results <- function(){
 
 split.screen(rbind(c(0,1,0.66,1),
                    c(0,0.5,0.33,0.6),
@@ -61,7 +53,6 @@ close.screen(3)
 
 
 # D stat ------------------------------------------------------------------
-# into the empty lower screens, not over the heatmaps
 
 scr_sim <- 4L
 scr_sub <- 5L
@@ -72,4 +63,28 @@ source("./analysis/10_outlier_function/goldfinder_D_stat_img.R")
 
 close.screen(all.screens=TRUE)
 
-dev.off()
+}
+
+#PNG
+
+png(paste0(outdir_fig,"/goldfinder_results.png"),
+    width = 17, height = 22,  units = "cm", res = 300,
+    pointsize = 11, type = "cairo")
+
+draw_goldfinder_results(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/goldfinder_results.pdf"),
+          width = 17 / 2.54, height = 22 / 2.54,
+          pointsize = 11, family = "Arial")
+
+draw_goldfinder_results(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/goldfinder_results.eps"),
+         width = 17 / 2.54, height = 22 / 2.54,
+         pointsize = 11, family = "Arial")
+
+draw_goldfinder_results(); dev.off()

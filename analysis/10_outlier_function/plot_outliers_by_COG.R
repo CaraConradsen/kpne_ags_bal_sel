@@ -138,16 +138,10 @@ plot(NULL,
      xlim = range(cog_set$x_plot) +
        c(-0.17, if (cog_ag_types) 0.17 else 0.05) * diff(range(cog_set$x_plot)))
 
-# width of n margin lines, expressed in user x units. Defined here because
-# the row shading needs it before the strips are drawn.
+# width of n margin lines, in user x units
 ln_x <- function(n) n * par("csi") * diff(par("usr")[1:2]) / par("pin")[1]
 
 # Row shading --------------------------------------------------------------
-# Alternating bands run from the panel straight through the odds-ratio
-# strips, so a bar can be traced back to its category without counting rows
-# across the gap. Drawn before anything else, so the violins, points and
-# bars all sit on top of it; box() then restores the axis lines the shading
-# would otherwise cover.
 if (cog_ag_types) {
   shade_y <- seq(1, mx_y, by = 2)
   rect(par("usr")[2], shade_y - 0.5,
@@ -324,8 +318,7 @@ if (cog_ag_types && file.exists(or_file)) {
     d[star != "", .N]
   }
 
-  # BH-significant categories are starred as well as filled, so the by-type
-  # strips read without having to judge a thin bar by its fill alone.
+  # BH-significant categories are starred
   or_stars <- function(g, d, yoff, cx) {
     dd <- d[star != ""]
     if (!nrow(dd)) return(invisible(NULL))
@@ -384,8 +377,6 @@ if (cog_ag_types && file.exists(or_file)) {
          xpd = NA)
   }
 
-  # strip 1 sits against the panel's right edge, so the spec order is the
-  # order the strips appear
   for (i in seq_along(or_spec)) {
     sp <- or_spec[[i]]
     n  <- draw_or_strip(i, sp)
@@ -406,8 +397,7 @@ pt_lab <- if (cog_x == "signed_logp") "AG outliers" else "Accessory genes"
 
 if (cog_ag_types) {
 
-  # above the plot box, outside it. ylim is reversed, so the top of the
-  # panel is usr[4] and moving further that way needs a negative step.
+  # above the plot box; ylim is reversed
   u <- par("usr")
 
   l_txt <- c(names(ag_type_cols), "Median")
@@ -451,10 +441,6 @@ legend("top",c(pt_lab, "Median"),#c("Set 1", "Set 2"),
 
 
 # add broad categories
-# anchored off the current margins, so that they track the device width
-# rather than the hard-coded offsets of the narrower figure
-# side 4 lines run outward from the right edge of the plot region, so the
-# offset is the plot width in lines plus the depth into the left margin
 brd_tick <- -(par("pin")[1] / par("csi") + 15.9)
 brd_lab  <- brd_tick - 2.5
 
@@ -486,10 +472,7 @@ for (i in unique(cog_set$desc)) {
 
 if (cog_ag_types) {
 
-  # the most extreme gene each way per category. Labels are anchored above
-  # the whole row rather than against their own ag_type, so that they sit in
-  # the gap between rows instead of over a neighbouring violin; the x
-  # position still identifies which gene each one belongs to.
+  # the most extreme gene each way per category, anchored above the row
   extreme_labs <- rbind(
     cog_set[, .SD[which.max(signed_logp)], by = COG_letter],
     cog_set[signed_logp < 0, .SD[which.min(signed_logp)], by = COG_letter])
@@ -512,9 +495,6 @@ extreme_labs <- merge(extreme_labs,
                                               consensus_gene_name, consensus_product)]),
                       all.x = TRUE, by = "gene_family")
 
-# mdaB, wbdD and wcaJ no longer need a hand-written product here: wbdD is
-# now named from Kaptive and the other two are corroborated by their own
-# product, so tidy_name resolves all three.
 # fwrite(extreme_labs, paste0(outdir_dat, "/extreme_labs.csv"))
 
 if (cog_ag_types) {
@@ -557,12 +537,23 @@ if (cog_ag_types) {
 
 # plot outputs ------------------------------------------------------------
 
+#PNG
+
 png(paste0(outdir_fig, "/piS_theta_cog_by_ag_type_set_1.png"),
     width = 180, height = 125,
     units = "mm", res = 300,
     pointsize = 7, type = "cairo")
 draw_cog_plot(); dev.off()
 
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/piS_theta_cog_by_ag_type_set_1.pdf"),
+          width = 180 / 25.4, height = 125 / 25.4,
+          pointsize = 7, family = "Arial")
+
+draw_cog_plot(); dev.off()
+
+#EPS
 
 cairo_ps(paste0(outdir_fig, "/ms_eps/piS_theta_cog_by_ag_type_set_1.eps"),
          width = 180 / 25.4, height = 125 / 25.4,

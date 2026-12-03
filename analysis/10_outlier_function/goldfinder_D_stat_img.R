@@ -1,22 +1,17 @@
 DEstimates <- fread(paste0(outdir_dat, "/DEstimates.csv"))
 
-# Screens are supplied by the caller. They used to be hard-coded to 2 and 3,
-# which are the screens holding the cluster heatmaps, so these panels drew
-# straight over them and screens 4 and 5 were left empty.
+# screens supplied by goldfinder_ms_supp_picute.R
 if (!exists("scr_sim")) scr_sim <- 4L
 if (!exists("scr_sub")) scr_sub <- 5L
 
-# The direction column was renamed when the outlier set was rebuilt; accept
-# either so an older DEstimates.csv still plots.
+# accept the older column name
 if (!"w_theta_sel" %in% names(DEstimates) && "pi_sel" %in% names(DEstimates))
   setnames(DEstimates, "pi_sel", "w_theta_sel")
 
 d_cols <- c(balancing = rgb(0.1, 0.48, 0.8, alpha = 0.6),
             directional = rgb(0.95, 0.42, 0.16, alpha = 0.6))
 
-# A gene found by both methods carries "simultaneous & subsequent", so the
-# panels are selected by whether the label CONTAINS the method. Testing for
-# equality would drop those genes from both panels.
+# genes found by both methods are "simultaneous & subsequent"
 in_sim <- DEstimates[grepl("simultaneous", score)]
 in_sub <- DEstimates[grepl("subsequent",   score)]
 

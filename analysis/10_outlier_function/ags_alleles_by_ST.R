@@ -1,10 +1,7 @@
 # Peptide alleles of every set 1 AG, tabulated against ST
 #
-# Each locus is pulled from its genome, translated, and identical peptides
-# collapsed into one allele. The result is an allele x ST count matrix per
-# gene, written to allele_counts_by_ST.csv so that the extraction is run
-# once and every downstream figure reads the cached table
-# (see ags_alleles_by_ST_plot.R).
+# Identical peptides are collapsed into one allele; allele x ST counts are
+# written to allele_counts_by_ST.csv
 #
 # Column sums per gene reproduce its pangenome frequency, so alleles and the
 # neutrality test are counted over the same carriers.

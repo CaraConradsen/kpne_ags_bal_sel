@@ -2,10 +2,6 @@
 
 phylo_info <- fread(paste0(outdir_dat, "/phylo_info.csv"))
 
-png(paste0(outdir_fig,"/gambin_par_gains.png"),
-    width = 16, height = 9, units = "cm", res = 300,
-    pointsize = 12, type = "cairo")
-
 #syntenic
 
 gene_set <- c(
@@ -13,6 +9,8 @@ gene_set <- c(
   "1" = "Syntenic",
   "2" = "Non-syntenic"
 )
+
+draw_gambin <- function(){
 
 par(mfrow = c(1,3),
     mar = c(3, 0,4,0),
@@ -45,4 +43,28 @@ for (i in c(2,0,1)) {
 mtext("Inferred parsimony gains", side = 2, line =2.75, outer = TRUE)
 mtext("Pangenome frequency", side = 1, line = 0.75, outer = TRUE)
 
-dev.off()
+}
+
+#PNG
+
+png(paste0(outdir_fig,"/gambin_par_gains.png"),
+    width = 16, height = 9, units = "cm", res = 300,
+    pointsize = 12, type = "cairo")
+
+draw_gambin(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/gambin_par_gains.pdf"),
+          width = 16 / 2.54, height = 9 / 2.54,
+          pointsize = 12, family = "Arial")
+
+draw_gambin(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/gambin_par_gains.eps"),
+         width = 16 / 2.54, height = 9 / 2.54,
+         pointsize = 12, family = "Arial")
+
+draw_gambin(); dev.off()

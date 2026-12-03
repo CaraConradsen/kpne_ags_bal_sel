@@ -1,17 +1,8 @@
 # Phylogenetic D for the genes Goldfinder placed in a cluster
 #
-# D is a property of a gene's presence/absence pattern, not of the scoring
-# method that found it, so it is computed ONCE per gene family. The earlier
-# version looped separately over the simultaneous and the subsequent gene
-# lists and rbind()ed the results, which computed D twice for the 135 genes
-# found by both and wrote them out as duplicate rows. It then overwrote the
-# label on the second half with a flat score = "subsequent", so a gene found
-# by both appeared once as simultaneous and once as subsequent.
+# D is computed once per gene family, for every cluster member, and the
+# outlier call is joined on afterwards
 #
-# It also filtered to p_bh <= 0.05 before computing, so D only ever existed
-# for genes that were outliers at the time, and went stale as soon as the
-# outlier set changed. D is now computed for every cluster member, and the
-# outlier call is joined on afterwards.
 
 d_reps <- 1000L   # phylo.d permutations; the caper default
 
@@ -27,10 +18,7 @@ pan_anno <- fread(paste0(outdir_dat, "/pangenome_anno.csv"),
 pa <- dcast(pan_anno, geno_id ~ gene_family,
             fun.aggregate = length, value.var = "gene_family")
 
-# phylo.d needs a binary variable. fun.aggregate = length gives a count, so
-# a gene present twice in a genome would enter as 2. Fission and fusion loci
-# are collapsed upstream, which should make this impossible; check rather
-# than assume.
+# phylo.d needs a binary variable
 stopifnot(max(as.matrix(pa[, -"geno_id"])) <= 1L)
 
 tree <- read.tree("./input_data/bootstrapped_pangraph_gubbins/boot_gub_pang_100.final_tree.tre")
@@ -60,8 +48,7 @@ DEstimates <- rbindlist(lapply(testable, function(g) {
 }))
 
 # Join the cluster and outlier information --------------------------------
-# One row per gene family, so score keeps the collapsed
-# "simultaneous & subsequent" label rather than being overwritten.
+# one row per gene family
 
 DEstimates <- all_associations[DEstimates, on = .(gene_family)]
 

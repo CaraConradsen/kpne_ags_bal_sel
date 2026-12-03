@@ -1,11 +1,7 @@
 # Correct k and S for pseudogenised copies, and re-test against the null
-# pangenome_full_annotation.R drops fission/fusion loci, so these copies are
-# missing from both k and S. Here each loss-of-function copy (from 
-# fis_fus_loss_of_function.R) is added back: k' = k + copies, and S' is 
-# recounted with the copies placed into the AG alignment by homology 
-# (via the PIRATE representative, which is a row of that alignment).
-# Synonymous sites are defined from the intact copies only, as in 
-# obs_ag_vals.R, so L is unchanged and the existing null tables apply.
+# loss-of-function copies (fis_fus_loss_of_function.R) are added back:
+# k' = k + copies, S' recounted with copies placed into the AG alignment.
+# Synonymous sites from intact copies only, so L is unchanged.
 
 # Parameters --------------------------------------------------------------
 
@@ -41,9 +37,8 @@ rep_info <- data.table(gene_family = sub(";.*", "", rep_headers),
 # Functions ---------------------------------------------------------------
 
 # synonymous sites and segregating sites, before and after adding copies.
-# Site class is set from intact rows; an added copy contributes at a site
-# only if it is ungapped there, shares the 1st/2nd positions and keeps the
-# 2-fold base class, otherwise it is treated as missing at that site.
+# site class from intact rows; added copies missing where gapped or
+# where the codon context differs
 syn_counts <- function(mat, n_intact) {
   
   intact <- seq_len(n_intact)
@@ -208,8 +203,7 @@ trans_cols <- c("#1E6FB8", "#9CC9EF", "#7A4FA3",
 
 aff <- gene_pvals[n_added > 0L]
 
-png(paste0(outdir_fig, "/lof_corrected_k.png"),
-    width = 12, height = 5.5, units = "in", res = 600, pointsize = 12)
+draw_lof_corrected_k <- function(){
 
 par(mfrow = c(1, 2), oma = c(0, 0, 0, 0), mar = c(5, 5, 2, 9), bty = "o", xpd = FALSE)
 
@@ -280,7 +274,30 @@ par(xpd = FALSE)
 
 mtext("b", side = 3, adj = -0.15, line = 0.5, font = 2, cex = 1.2)
 
-dev.off()
+}
+
+#PNG
+
+png(paste0(outdir_fig, "/lof_corrected_k.png"),
+    width = 12, height = 5.5, units = "in", res = 600, pointsize = 12)
+
+draw_lof_corrected_k(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/lof_corrected_k.pdf"),
+          width = 12, height = 5.5,
+          pointsize = 12, family = "Arial")
+
+draw_lof_corrected_k(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/lof_corrected_k.eps"),
+         width = 12, height = 5.5,
+         pointsize = 12, family = "Arial")
+
+draw_lof_corrected_k(); dev.off()
 
 # Output ------------------------------------------------------------------
 

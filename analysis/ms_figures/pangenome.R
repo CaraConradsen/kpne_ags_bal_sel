@@ -30,31 +30,7 @@ all.x = TRUE, by = "number_genomes")
 freq_dat[is.na(log10_n), `:=`(n = 0, log10_n = 0)]
 
 
-png(paste0(outdir_fig,"/core_pangenome_stats.png"),
-    width = 17, height = 21.7, units = "cm", res = 300,
-    pointsize = 12, type = "cairo")
-
-
-# plots
-mat <- matrix(c(rep(1,3),rep(2,3),3,3,4), byrow =TRUE, ncol = 3)
-
-
-layout(mat, widths = c(1,1,0.75,0.75),
-       heights = c(1.1,1.9,0.9))
-
-# layout.show(4)
-
-
-# Plot 1 heterogeneous environments ----------------------------------------
-source("./analysis/04_assemblying_datasets/plot_st_by_environment.R")
-usr <- par("usr")
-
-text(x = usr[1]- 4, y = usr[4]-2, labels = "a", 
-     xpd = TRUE, font = 2,cex = 1.5)
-
-# Plot 2 add phylogenetic tree --------------------------------------------
-
-par(mar = c(2,1,3,1))
+# tree data
 tree <- read.tree("./input_data/bootstrapped_pangraph_gubbins/boot_gub_pang_100.final_bootstrapped_tree.tre")
 ST_groups <- unique(pan_anno[,.(geno_id, ST)])
 
@@ -91,6 +67,29 @@ names(ST_cols) = tree$tip.label
 # add bootstrapped labels for <100
 tree$node.label <- gsub("100","", tree$node.label)
 
+
+draw_pangenome <- function(){
+
+# plots
+mat <- matrix(c(rep(1,3),rep(2,3),3,3,4), byrow =TRUE, ncol = 3)
+
+
+layout(mat, widths = c(1,1,0.75,0.75),
+       heights = c(1.1,1.9,0.9))
+
+# layout.show(4)
+
+
+# Plot 1 heterogeneous environments ----------------------------------------
+source("./analysis/04_assemblying_datasets/plot_st_by_environment.R")
+usr <- par("usr")
+
+text(x = usr[1]- 4, y = usr[4]-2, labels = "a", 
+     xpd = TRUE, font = 2,cex = 1.5)
+
+# Plot 2 add phylogenetic tree --------------------------------------------
+
+par(mar = c(2,1,3,1))
 # Plot circular tree
 lim <- c(-1.35, 1.35)
 plot(tree,
@@ -300,6 +299,30 @@ usr <- par("usr")
 text(x = usr[1]+.1, y = usr[4], labels = "d", 
      xpd = TRUE, font = 2,cex = 1.5)
 
-dev.off()
+}
+
+#PNG
+
+png(paste0(outdir_fig,"/core_pangenome_stats.png"),
+    width = 17, height = 21.7, units = "cm", res = 300,
+    pointsize = 12, type = "cairo")
+
+draw_pangenome(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/core_pangenome_stats.pdf"),
+          width = 17 / 2.54, height = 21.7 / 2.54,
+          pointsize = 12, family = "Arial")
+
+draw_pangenome(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/core_pangenome_stats.eps"),
+         width = 17 / 2.54, height = 21.7 / 2.54,
+         pointsize = 12, family = "Arial")
+
+draw_pangenome(); dev.off()
 
 

@@ -4,18 +4,7 @@
 #
 # Same machinery as neutral_expectation_hpc.R, but holding gene length fixed
 # and sweeping theta instead of sweeping gene length at the fitted theta.
-#
-# Three things differ from the earlier version of this script:
-#   1. It reads the EXPANDING genealogies (alpha_hat = 2.89), not the
-#      constant-size set. The earlier script scaled res_unique.csv, which
-#      was simulated under alpha = 0, so its intervals were the wrong shape
-#      and the outlier counts were not comparable with Figure 2.
-#   2. Quantiles use first_at(), which returns NA when a quantile is not
-#      reached, rather than which.max(cdf >= q), which silently returns the
-#      first element and hides a truncated site range.
-#   3. Probabilities accumulate in chunks with rowsum() rather than building
-#      one nrow(res_unique) x n_sites matrix, which does not fit in memory
-#      at 500,000 trees.
+# Uses the expanding genealogies (alpha_hat = 2.89).
 #
 # One array task per theta value.
 
@@ -29,15 +18,10 @@ suppressPackageStartupMessages({
 outdir_dat <- Sys.getenv("OUTDIR_DAT", unset = ".")
 n_cores    <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", unset = "8"))
 
-# Gene length at which the sensitivity is shown, in synonymous sites. The
-# median over the syntenic AGs is 400; the earlier script used 435, which
-# was the median of an earlier AG set.
+# Gene length in synonymous sites (median over the syntenic AGs)
 m_target   <- as.integer(Sys.getenv("M_TARGET", unset = "400"))
 
-# theta grid. These are INPUT theta per site, not pi_S: under expansion the
-# fitted input theta_hat = 0.031 reproduces a core pi_S of 0.0121 and a core
-# theta_W of 0.0195 (Figure S4), so the panels should be labelled by input
-# theta and the corresponding pi_S stated in the legend.
+# theta grid, input theta per site (not pi_S)
 theta_vals <- as.numeric(strsplit(
   Sys.getenv("THETA_GRID", unset = "0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08,0.09,0.10"),
   ",")[[1]])
@@ -54,8 +38,7 @@ dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 cat("task", task, "| theta =", theta_hat, "| m =", m_target, "\n")
 
 # Import the expanding genealogies ----------------------------------------
-# alpha_hat = 2.89, the value at which the simulated pi_S / theta_W ratio
-# matches the observed core ratio of 0.62 (Figure S4a).
+# alpha_hat = 2.89 (Figure S4a)
 
 tree_file <- file.path(outdir_dat,
                        "expanding_sim_260_alpha2.89_ntree_500000.csv")

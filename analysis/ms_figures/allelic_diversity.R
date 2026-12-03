@@ -4,14 +4,12 @@ q_cut  <- 0.05
 min_n  <- 2      # STs carrying fewer copies than this are pooled as "other"
 seedy  <- 21     # allele palette seed
 
-# Read the cached allele table fresh, so that a subset left in the session
-# by an earlier run cannot be picked up silently.
 allele_dt <- fread(paste0(outdir_dat, "/allele_counts_by_ST.csv"))
 
 # gene_div(), collapse_st() and plot_allele_st()
 source("./analysis/10_outlier_function/ags_alleles_by_ST_plot.R")
 
-# Labels use corrected gene names, not PIRATE consensus names.
+# Focal AGs
 focal_dt <- data.table(
   gene_family = c("g004051", "g003783", "g001147", "g000322",
                   "g003390", "g003914",
@@ -60,9 +58,6 @@ gene_pvals[, call := fcase(p_bh < q_cut & seg_sites > expected_S, "high",
                            default = "ns")]
 
 # Allelic diversity -------------------------------------------------------
-# Column sums of allele_counts_by_ST.csv reproduce the pangenome frequency
-# of every set 1 AG exactly, so the alleles and the test are counted over
-# the same carriers.
 
 st_cols <- grep("^ST", names(allele_dt), value = TRUE)
 
@@ -78,10 +73,7 @@ allele_stats <- allele_counts[n_all > 0,
 allele_stats <- gene_pvals[allele_stats, on = .(gene_family)]
 allele_stats[focal_dt, on = .(gene_family), `:=`(short = i.short, label = i.label)]
 
-# Panel a rings and labels the same genes as dist_seg_sites_vs_neutral.R, which
-# takes them from trouble_children.csv, so the two figures mark one set. Several
-# are cloud AGs, so the left panel carries highlights too. focal_dt still
-# supplies the b-f headers.
+# highlighted genes, as in dist_seg_sites_vs_neutral.R
 tc <- fread(paste0(outdir_dat, "/trouble_children.csv"),
             select = c("gene_family", "consensus_gene_name"))
 allele_stats[, hl_short := NA_character_]
@@ -101,9 +93,7 @@ allele_stats[is.finite(pi_s)]
 fwrite(allele_stats, paste0(outdir_dat, "/ag_allele_stats.csv"))
 
 # Compare rho(H, pi_S) between call classes --------------------------------
-# Fisher's r-to-z on Spearman's rho. Var(z) is 1.06 / (n - 3) for a rank
-# correlation (Fieller et al. 1957) rather than Fisher's 1 / (n - 3); both
-# are reported. Descriptive only: pi_S barely overlaps between classes.
+# Fisher's r-to-z on Spearman's rho, Var(z) = 1.06 / (n - 3) (Fieller et al. 1957)
 
 rho_dt <- allele_stats[is.finite(pi_s) & is.finite(H),
                        .(rho = cor(pi_s, H, method = "spearman"), n = .N),
@@ -124,8 +114,7 @@ rho_cmp
 
 # Panel helper ------------------------------------------------------------
 
-# panel letter in the top margin, dx of the plot width left of the box, so
-# its height above the plot is set in lines and not by the plot's height
+# panel letter in the top margin
 panel_tag <- function(tag, dx = 0.11, line = 0.3) {
   u <- par("usr")
   mtext(tag, side = 3, line = line, at = u[1] - diff(u[1:2]) * dx,
@@ -136,10 +125,7 @@ panel_tag <- function(tag, dx = 0.11, line = 0.3) {
 
 draw_allelic_diversity <- function(){
   
-  # Two columns placed with par(fig): the three bands of a stacked on the
-  # left, b-f stacked on the right. fig rather than layout(), so that the
-  # bottom band of a can carry the x axis margin and still have a plot region
-  # the same height as the two above it.
+  # three bands of a on the left, b-f on the right
   par(cex = 1)
   
   x_split <- 0.44                   # share of the width given to a
@@ -156,14 +142,11 @@ draw_allelic_diversity <- function(){
   fig_top <- pmin(1, 1 - cumsum(c(0, fig_h[-3])))
   fig_bot <- pmax(0, fig_top - fig_h)
   
-  # one ST label size across b-f. 5 pt is Nature's floor and pointsize is 7,
-  # so 0.72 is the smallest legal size.
+  # ST label size across b-f
   cex_st <- 0.72
   
   ## (a) all genes by call, highlighted genes labelled ---------------------
-  # H is estimated from k carriers, so a gene held by two genomes carries far
-  # less information than one held by 200. Point area tracks pangenome
-  # frequency on a sqrt scale, as the bar widths in b-f do.
+  # point area tracks pangenome frequency on a sqrt scale
   
   call_col <- c(high = "#3FA9F5", low = "#F26C2A", ns = "grey40")
   band_lab <- c(low = "Low outliers", ns = "Non-outlier", high = "High outlier")
@@ -176,9 +159,7 @@ draw_allelic_diversity <- function(){
   # one x scale for all three bands
   x_lim <- c(0, max(allele_stats[is.finite(pi_s), pi_s]) * 1.05)
   
-  # Hand placed labels for clusters the automatic rule cannot separate.
-  # lx, ly: label anchor in data units (NA keeps the point); pos as in text().
-  # Keyed on gene_family, since two genes are both called cas1.
+  # hand placed labels; lx, ly label anchor (NA keeps the point)
   lab_fix <- data.table(
     gene_family = c("g000322", "g001058", "g001147",   # wbbM, chrA, glf
                     "g005162", "g005811",              # cas1, cas5
@@ -207,16 +188,13 @@ draw_allelic_diversity <- function(){
                 col = adjustcolor(call_col[call], 0.30)))
     
     if (nrow(hl) > 0){
-      # labels of crowded points alternate around the point, left to right,
-      # so that neighbours in a cluster take different sides. Distances are
-      # taken on the shared x scale, as drawn.
+      # alternate labels of crowded points
       setorder(hl, pi_s)
       xs <- hl$pi_s / diff(x_lim)
       ys <- hl$H / diff(range(allele_stats[call == ag]$H))
       dm <- as.matrix(dist(cbind(xs, ys))); diag(dm) <- Inf
       crowded <- apply(dm, 1, min) < 0.12
       lab_pos <- rep(4, nrow(hl))
-      # four positions rather than two: a cluster of five separates further
       lab_pos[crowded] <- rep(c(4, 2, 3, 1), length.out = sum(crowded))
       lab_pos[lab_pos == 1 & hl$H < 0.10] <- 3    # keep labels off the axis
       lab_pos[lab_pos == 3 & hl$H > 0.96] <- 1    # and off the top
@@ -273,8 +251,7 @@ draw_allelic_diversity <- function(){
     if (ag == "low") {
       panel_tag("a", dx = 0.13, line = 0.2)
       
-      # frequency key in the top right of the low band, which is empty on
-      # the shared x scale; inset clears the rho line
+      # frequency key
       k_key <- c(10, 50, 150, 250)
       k_key <- k_key[k_key <= max(allele_stats$k)]
       
@@ -290,7 +267,7 @@ draw_allelic_diversity <- function(){
   
   fig_r <- seq(1, 0, length.out = length(panel_genes) + 1)
   
-  # one bar scale across b-f, set by the widest panel; the rest pad right
+  # one bar scale across b-f
   st_sc <- st_scale_for(panel_genes, min_n = min_n)
   
   for (i in seq_along(panel_genes)) {
@@ -318,6 +295,15 @@ png(paste0(outdir_fig, "/allelic_diversity.png"),
 
 draw_allelic_diversity(); dev.off()
 
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/allelic_diversity.pdf"),
+          width = 183 / 25.4, height = 170 / 25.4,
+          pointsize = 7, family = "Arial")
+
+draw_allelic_diversity(); dev.off()
+
+#EPS
 
 cairo_ps(paste0(outdir_fig, "/ms_eps/allelic_diversity.eps"),
          width = 183 / 25.4, height = 170 / 25.4,

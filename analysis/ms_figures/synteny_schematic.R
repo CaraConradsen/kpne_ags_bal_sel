@@ -8,7 +8,7 @@ col_grey   <- "#BBBBBB"
 col_dgrey   <- "grey55"
 col_white   <- "white"
 
-# ── Block row definitions (list of list(width, colour)) ──────────────────────
+# Block row definitions (list of list(width, colour)) ---------------------
 
 # Panel 1 & 4: accessory blocks (with grey gaps)
 acc_rows <- list(
@@ -26,7 +26,7 @@ core_rows <- list(
   list(list(3,col_white), list(2,col_red), list(4,col_steelblue), list(5,col_blue), list(5,col_skyblue), list(4,col_dteal), list(3,col_lteal), list(3,col_white))
 )
 
-# ── draw blocks, return x positions for each block ───────────────────
+# Draw blocks, return x positions for each block --------------------------
 draw_blocks <- function(row, y0, y1, gap = 0.01) {
   total  <- sum(sapply(row, function(b) b[[1]]))
   usable <- 1 - gap * (length(row) - 1)
@@ -42,7 +42,7 @@ draw_blocks <- function(row, y0, y1, gap = 0.01) {
   invisible(positions)
 }
 
-# ── draw all 4 rows in a panel, spaced evenly ────────────────────────
+# Draw all 4 rows in a panel, spaced evenly -------------------------------
 draw_panel_rows <- function(rows, gap = 0, 
                             sep_4 = FALSE, gap_4 = 0.1,
                             sep_top = FALSE) {
@@ -70,7 +70,7 @@ draw_panel_rows <- function(rows, gap = 0,
   invisible(list(positions = pos_list, y_tops = y_tops, row_h = row_h))
 }
 
-# ── draw a ribbon between two rows ───────────────────────────────────
+# Draw a ribbon between two rows ------------------------------------------
 draw_ribbon <- function(x1a, x1b, y_top, x2a, x2b, y_bot, fill, alpha = 0.5) {
   # use bezier-like polygon with control points
   n  <- 20
@@ -90,7 +90,7 @@ draw_ribbon <- function(x1a, x1b, y_top, x2a, x2b, y_bot, fill, alpha = 0.5) {
           lwd    = 0.8)
 }
 
-# ── merge coriented blocks ───────────────────────────────────
+# Merge coriented blocks --------------------------------------------------
 merge_blocks <- function(row_dat, pos_info, grad_num = 100,
                          block_grps = list(list(2:4, 6:7), 
                                            list(2:4, 6:7),
@@ -123,7 +123,7 @@ merge_blocks <- function(row_dat, pos_info, grad_num = 100,
   
 }
 
-# ── highlight focal AG ───────────────────────────────────
+# Highlight focal AG ------------------------------------------------------
 outline_grey_blocks <- function(rows, positions, y_tops, row_h, 
                                 outline_idx, border_col = "grey40", lwd = 2.25) {
   for (i in seq_along(outline_idx)) {
@@ -135,10 +135,9 @@ outline_grey_blocks <- function(rows, positions, y_tops, row_h,
   }
 }
 
-# ════════════════════════════════════════════════════════════════════════════
 # par(mfrow = c(4,1))
 
-# ── Panel 1: Accessory blocks ─────────────────────────────────────────────
+# Panel 1: Accessory blocks -----------------------------------------------
 screen(2)               # first sub-screen (screens 1-4 already taken)
 par(mar = c(0.75, 1, 0.25, 2),
     oma = c(0,0,1,0))
@@ -149,7 +148,7 @@ mtext("b", side = 3, font = 2, outer = TRUE, adj = 0.51, line = -2)
 mtext("remove accessory blocks (grey)", side = 1, line = -1, cex = 0.7, col = "grey40", font = 2)
 close.screen(2)
 
-# ── Panel 2: Core blocks ──────────────────────────────────────────────────
+# Panel 2: Core blocks ----------------------------------------------------
 screen(3)
 par(mar = c(0.75, 1, 0.25, 2))
 plot.new()
@@ -158,7 +157,7 @@ draw_panel_rows(core_rows)
 mtext("merge co-oriented core blocks", side = 1, line = -1, cex = 0.7, col = "grey40", font = 2)
 close.screen(3)
 
-# ── Panel 3: Rearrangements ───────────────────────────────────────────────
+# Panel 3: Rearrangements -------------------------------------------------
 screen(4)
 par(mar = c(1, 1, 0, 2))
 plot.new()
@@ -200,7 +199,7 @@ arrows(pos_r4[[8]][1], y_tops[4] - row_h - 0.07,
 mtext("account for rearrangements", side = 1, line = -0.25, cex = 0.7, col = "grey40", font = 2)
 close.screen(4)
 
-# ── Panel 4: remap AGS ─────────────────────────────────────────────
+# Panel 4: remap AGS ------------------------------------------------------
 screen(5)
 par(mar = c(0.7, 1, 0.3, 2))
 plot.new()

@@ -1,14 +1,6 @@
 # Get AG piN (protein-level constraint)
-#
-# Companion to 06_piS_estimates_seg_sites/obs_ag_vals.R, and built the same
-# way: walk every codon of every AG alignment, keep the sites whose class is
-# unambiguous, and summarise base frequencies per gene.
-#
-# 06 keeps the third position of 4-fold and 2-fold degenerate codons, where a
-# change is synonymous. Here the complement is kept: NONDEGENERATE (0-fold)
-# positions, where every change alters the amino acid. piN is therefore the
-# mirror of piS at 4-fold sites, and the two are on the same per-site scale,
-# so piN/piS needs no site-counting correction of the Nei-Gojobori kind.
+# As 06_piS_estimates_seg_sites/obs_ag_vals.R, but keeping nondegenerate
+# (0-fold) positions, where every change alters the amino acid
 #
 # input require data sets
 # ags, and the FASTAs written by 06 (output/data/ag_fus_alns/)
@@ -35,8 +27,7 @@ stopifnot(pangraph_anno[, .N, by = .(gene_family, geno_id)][, all(N == 1)])
 gene_align_loc = "C:/Users/carac/Dropbox/Vos_Lab/kpne_ags/input_data/PIRATE_260_hybrid_chr_hps0.6_out/feature_sequences/"
 
 # step 1, the FASTAs ------------------------------------------------------
-# 06 writes these; rebuilt here only if they are missing, so that the two
-# scripts can never be reading different alignments
+# written by 06, rebuilt here only if missing
 
 fasta_dir <- paste0(outdir_dat, "/ag_fus_alns/")
 
@@ -69,12 +60,8 @@ if (rebuild_fastas || !dir.exists(fasta_dir) ||
 
 
 # step 2, codon degeneracy ------------------------------------------------
-# Read off the standard genetic code rather than hard-coded, so the table
-# cannot drift from Biostrings. fold[codon, position] is the number of bases
-# at that position, the codon's own included, that leave the amino acid
-# unchanged: 1 = nondegenerate, 2 = two-fold, 3 = three-fold (Ile), 4 = four-
-# fold. Codons are indexed ci = (b1-1)*16 + (b2-1)*4 + b3 over A,C,G,T, so
-# the walker can look them up with arithmetic instead of pasting strings.
+# fold[codon, position]: 1 = nondegenerate, 2 = two-fold, 3 = three-fold,
+# 4 = four-fold. Codons indexed ci = (b1-1)*16 + (b2-1)*4 + b3 over A,C,G,T
 
 base_idx <- c(A = 1L, C = 2L, G = 3L, T = 4L)
 
@@ -97,15 +84,10 @@ cod_tab <- local({
 })
 
 # non-synonymous codon-walker ---------------------------------------------
-# One pass per codon, then one test per position. A position is kept when
-#   (i)  the other two positions are invariant across the retained sequences,
-#        so the codon context, and with it the degeneracy, is well defined;
-#   (ii) no observed codon at that site is a stop;
-#   (iii) EVERY observed codon is nondegenerate at that position, so that any
-#        change at the site is non-synonymous. Requiring all observed codons
-#        rather than the majority one is the conservative choice: it drops
-#        partially degenerate sites (first position of Leu and Arg) instead
-#        of counting a synonymous change as non-synonymous.
+# A position is kept when
+#   (i)   the other two positions are invariant
+#   (ii)  no observed codon at that site is a stop
+#   (iii) every observed codon is nondegenerate at that position
 
 codon_walker_n <- function(aln) {
   n_cod <- ncol(aln) / 3L
@@ -256,8 +238,7 @@ if (file.exists(s_file)) {
 
   pi_dt <- merge(combined_pi_n_dt, pi_s_dt, all.x = TRUE, by = "gene_family")
 
-  # undefined wherever the gene carries no synonymous variation, which is
-  # most of the deficit set, so it is left NA rather than set to Inf
+  # NA where there is no synonymous variation
   pi_dt[, piN_piS := fifelse(pi_s > 0, pi_n / pi_s, NA_real_)]
   pi_dt[, seg_N_S := fifelse(seg_s_sites > 0, seg_n_sites / seg_s_sites, NA_real_)]
 

@@ -253,21 +253,19 @@ msu_plot <- merge(msu_plot, ST_labels, all.x = TRUE, by = "geno_id")
 # Create a factor with levels matching the tree tip order
 msu_plot[, geno_id  := factor(geno_id, levels = core_gub_tree_geno$tip.label)]
 
-# Now use setorderv — it will respect the factor level order
+# order by factor level
 setorderv(msu_plot, c("geno_id", "order"))
 
 
 # All genomes msu plot ----------------------------------------------------
-
-png(filename = paste0(outdir_fig, "/msu_260_genos.png"),
-    width = 14.27,height = 23.38,
-    units = "in",res = 300)
 
 # Setup
 yvals <- 1:length(unique(msu_plot$geno_id))      # 24 unique Y values
 nblocks <- nrow(msu_cols)       # 5 squares per row
 # Define square size
 sq_size <- 1       # both width and height = 1
+
+draw_msu_260 <- function(){
 
 # plot Core units + phylogenetic tree
 layout(matrix(c(1,2), nrow=1, byrow = TRUE), 
@@ -329,7 +327,29 @@ for (i in core_gub_tree_geno$tip.label) {#unique(msu_plot$geno_id)
   t=t+1
 }
 
-dev.off()
+}
+
+#PNG
+
+png(filename = paste0(outdir_fig, "/msu_260_genos.png"),
+    width = 14.27,height = 23.38,
+    units = "in",res = 300)
+
+draw_msu_260(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/msu_260_genos.pdf"),
+          width = 14.27, height = 23.38, family = "Arial")
+
+draw_msu_260(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/msu_260_genos.eps"),
+         width = 14.27, height = 23.38, family = "Arial")
+
+draw_msu_260(); dev.off()
 
 # Plot to closer inspect novel genome order ------------------------------------------
 
@@ -352,21 +372,19 @@ focal_geno = c("SPARK_1867_C1","SPARK_1006_C1",
 #     width = 9.69, height = 10.74, type = "cairo",
 #     units = "in",res = 300)
 
-png(filename = paste0(outdir_fig, "/msu_subset260_unordered_msu.png"),
-    width = 10.29, height = 10.74, type = "cairo",
-    units = "in",res = 300)
-
-# plot Core units + phylogenetic tree
-layout(matrix(c(1,2,3,4), nrow=2, byrow = TRUE), 
-       widths=c(1,2.5), heights = c(2,4))  # left = tree, right = other plot
-plot.new()
-
 msu_plot_lengths <- merge(msu_plot[geno_id == "SPARK_1006_C1", 
                                    .(msu_mergers,order,cols)], 
                           msu_len_dt, all.x = TRUE, by = "msu_mergers")
 msu_plot_lengths[, labs:= paste0(msu_length, " bp")]
 
 setorderv(msu_plot_lengths,cols = "order")
+
+draw_msu_unordered <- function(){
+
+# plot Core units + phylogenetic tree
+layout(matrix(c(1,2,3,4), nrow=2, byrow = TRUE), 
+       widths=c(1,2.5), heights = c(2,4))  # left = tree, right = other plot
+plot.new()
 
 par(mar = c(4,7,0.5,1))
 
@@ -460,6 +478,27 @@ for (i in sub_tree$tip.label) {
 #      labels = strsplit(gsub("MSU_","", most_common_ord_msu), ",")[[1]],
 #      line = -2.2, tick = FALSE)
 
+}
 
-dev.off()
+#PNG
+
+png(filename = paste0(outdir_fig, "/msu_subset260_unordered_msu.png"),
+    width = 10.29, height = 10.74, type = "cairo",
+    units = "in",res = 300)
+
+draw_msu_unordered(); dev.off()
+
+#PDF
+
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/msu_subset260_unordered_msu.pdf"),
+          width = 10.29, height = 10.74, family = "Arial")
+
+draw_msu_unordered(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/msu_subset260_unordered_msu.eps"),
+         width = 10.29, height = 10.74, family = "Arial")
+
+draw_msu_unordered(); dev.off()
 

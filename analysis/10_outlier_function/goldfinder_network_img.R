@@ -2,15 +2,13 @@ clean_coin_ags <- fread(paste0(outdir_dat,"/clean_coin_ags.csv"),
                         select = c("gene_family","p_bh", "w_theta_sel", "perc_in_set1",
                                    "n_genes_assoc_cluster", "score", "clust_id"))
 
-# Goldfinder ran on the whole pangenome; only cluster members with a
-# neutrality test can be placed on a -log10(p) axis.
+# cluster members with a neutrality test
 clean_coin_ags <- clean_coin_ags[!is.na(p_bh)]
 
 # do we use only AGs in set 1?
 # clean_coin_ags <- clean_coin_ags[perc_in_set1==100]
 
-# goldfinder.R already emits one row per gene family with the collapsed
-# "simultaneous & subsequent" label, so no further collapsing is needed.
+# one row per gene family
 stopifnot(clean_coin_ags[, uniqueN(gene_family)] == nrow(clean_coin_ags))
 
 

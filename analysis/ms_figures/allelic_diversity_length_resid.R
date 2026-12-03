@@ -1,11 +1,10 @@
-# Supplementary figure: H residualised on gene length. (a) the fit, (b) the
-# residuals, (c) Fig. 4a redrawn with residual H in place of H.
+# Supplementary figure: H residualised on gene length
 
 span       <- 0.75     # loess span for the length fit
 fit_within <- FALSE    # TRUE: residualise separately in cloud and shell
 q_cut      <- 0.05
 
-# Focal AGs, as in allelic_diversity.R. Labels use corrected gene names.
+# Focal AGs
 focal_dt <- data.table(
   gene_family = c("g004051", "g003783", "g001147", "g000322",
                   "g003390", "g003914",
@@ -20,16 +19,13 @@ focal_dt <- data.table(
             "glpT", "rplR", "ttdA", "tdh"))
 
 # Data ---------------------------------------------------------------------
-# gene_length lives in gene_pvals_fdr.csv, H and the call in ag_allele_stats.csv
 
 alle <- fread(paste0(outdir_dat, "/ag_allele_stats.csv"))
 leng <- fread(paste0(outdir_dat, "/gene_pvals_fdr.csv"),
               select = c("gene_family", "gene_length"))
 
 d <- leng[alle, on = .(gene_family)][!is.na(H) & !is.na(gene_length) & gene_length > 0]
-# ag_allele_stats.csv already carries short and label columns; drop them so
-# the markers in a and b are exactly focal_dt. c keeps hl_short, the
-# trouble_children.csv set, so that it highlights the same genes as Fig. 4a.
+# drop short and label, so markers in a and b come from focal_dt
 d[, c("short", "label") := NULL]
 d[focal_dt, on = .(gene_family), short := i.short]
 
@@ -52,12 +48,10 @@ fwrite(d[, .(gene_family, short, hl_short, k, gene_length, s_per_site, pi_s,
 
 # Figure --------------------------------------------------------------------
 
-# Marker colours for the three named genes in a and b. Deliberately not the
-# blue and orange of the call palette, which mean excess and deficit.
+# marker colours for the named genes in a and b
 mk_col <- c(wzm = "#7F5BA8", wbbM = "#2E8B57", chrA = "#C45CA0")
 
-# panel letter in the top margin, dx of the plot width left of the box, as in
-# allelic_diversity.R
+# panel letter in the top margin
 panel_tag <- function(tag, dx = 0.11, line = 0.3) {
   u <- par("usr")
   mtext(tag, side = 3, line = line, at = u[1] - diff(u[1:2]) * dx,
@@ -66,9 +60,7 @@ panel_tag <- function(tag, dx = 0.11, line = 0.3) {
 
 draw_allelic_diversity_resid <- function(){
   
-  # Two columns placed with par(fig): a over b on the left, the three bands
-  # of c stacked on the right. c takes the same width share and band layout
-  # as Fig. 4a, so the two can be read side by side.
+  # a over b on the left, the three bands of c on the right
   par(cex = 1)
   
   x_split <- 0.56                   # share of the width given to a and b
@@ -126,13 +118,13 @@ draw_allelic_diversity_resid <- function(){
         side = 1, line = 2.4, cex = 0.95)
   mtext("Number of accessory genes", side = 2, line = 2.8, cex = 0.95)
   
-  # tick heights alternate: wbbM and chrA sit 0.04 apart
+  # alternate tick heights
   setorder(mark, rH)
   ht <- c(0.72, 1.02)[1 + (seq_len(nrow(mark)) %% 2)]
   for (i in seq_len(nrow(mark))) {
     segments(mark$rH[i], 0, mark$rH[i], max(hh$counts) * ht[i],
              col = mk_col[mark$short[i]], lwd = 2)
-    # a label sitting directly above a near neighbour's tick is pushed aside
+    # push aside labels above a near neighbour's tick
     near <- any(abs(mark$rH[-i] - mark$rH[i]) < 0.08)
     text(mark$rH[i], max(hh$counts) * ht[i], mark$short[i],
          pos = if (!near) 3 else if (ht[i] < 1) 2 else 4,
@@ -161,16 +153,12 @@ draw_allelic_diversity_resid <- function(){
       (sqrt(max(d$k)) - sqrt(min(d$k)))
   }
   
-  # one x scale and one y scale for all three bands; headroom on y for the
-  # band title, rho and the frequency key
+  # shared x and y scales for all three bands
   x_lim <- c(0, max(d[is.finite(pi_s), pi_s]) * 1.05)
   y_rng <- range(d$rH)
   y_lim <- c(y_rng[1], y_rng[2] + diff(y_rng) * 0.22)
   
-  # Hand placed labels, as lab_fix in allelic_diversity.R, for clusters the
-  # automatic rule cannot separate. lx, ly: label anchor in data units (NA
-  # keeps the point); pos as in text(). Coordinates are residual H, so they
-  # differ from Fig. 4a.
+  # hand placed labels; lx, ly label anchor (NA keeps the point)
   lab_fix <- data.table(
     gene_family = c("g003299",                         # abiEi
                     "g003179", "g005162", "g005811",   # cas3, cas1, cas5
@@ -200,7 +188,7 @@ draw_allelic_diversity_resid <- function(){
     par(fig = c(x_split, 1, fig_bot[j], fig_top[j]), new = TRUE,
         mar = c(mar_c[[ag]][1], 4, mar_c[[ag]][2], 0.6), bty = "o")
     
-    # hl_short comes back from csv as "" rather than NA for unlabelled genes
+    # hl_short is "" for unlabelled genes
     hl <- d[call == ag & !is.na(hl_short) & hl_short != ""]
     
     plot(NA, xlim = x_lim, ylim = y_lim,
@@ -215,8 +203,7 @@ draw_allelic_diversity_resid <- function(){
                 col = adjustcolor(call_col[call], 0.30)))
     
     if (nrow(hl) > 0){
-      # labels of crowded points alternate around the point, left to right,
-      # as in Fig. 4a. Distances are taken on the shared scales, as drawn.
+      # alternate labels of crowded points
       setorder(hl, pi_s)
       xs <- hl$pi_s / diff(x_lim)
       ys <- hl$rH / diff(y_rng)
@@ -278,7 +265,7 @@ draw_allelic_diversity_resid <- function(){
     if (ag == "low") {
       panel_tag("c", dx = 0.13, line = 0.2)
       
-      # frequency key in the top right of the low band, as in Fig. 4a
+      # frequency key
       k_key <- c(10, 50, 150, 250)
       k_key <- k_key[k_key <= max(d$k)]
       
@@ -301,9 +288,18 @@ png(paste0(outdir_fig, "/allelic_diversity_length_resid.png"),
 
 draw_allelic_diversity_resid(); dev.off()
 
+#PDF
 
-postscript(paste0(outdir_fig, "/ms_eps/allelic_diversity_length_resid.eps"),
-         width = 180 / 25.4, height = 170 / 25.4, paper = "special",
-         pointsize = 7, family = "Helvetica", onefile = FALSE)
+cairo_pdf(paste0(outdir_fig, "/ms_pdf/allelic_diversity_length_resid.pdf"),
+          width = 180 / 25.4, height = 170 / 25.4,
+          pointsize = 7, family = "Arial")
+
+draw_allelic_diversity_resid(); dev.off()
+
+#EPS
+
+cairo_ps(paste0(outdir_fig, "/ms_eps/allelic_diversity_length_resid.eps"),
+         width = 180 / 25.4, height = 170 / 25.4,
+         pointsize = 7, family = "Arial")
 
 draw_allelic_diversity_resid(); dev.off()

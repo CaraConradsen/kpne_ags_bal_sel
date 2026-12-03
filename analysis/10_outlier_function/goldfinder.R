@@ -1,16 +1,11 @@
 # Goldfinder non-independence: map AG outlier calls onto the clusters
 #
-# Goldfinder itself is not re-run. This reads its cluster output and attaches
-# the current outlier calls from gene_pvals_fdr.csv.
+# Reads Goldfinder cluster output and attaches outlier calls from gene_pvals_fdr.csv
 #
-# Cluster numbering is continuous across the two scoring methods. The
-# simultaneous association clusters keep their own ids, the simultaneous
-# dissociation pairs form one further cluster, and the subsequent clusters
-# are offset to continue the sequence, so no id is shared between methods.
+# Cluster ids are continuous across the two scoring methods
 #
-# A gene family found by both methods is kept ONCE, labelled
-# "simultaneous & subsequent", and carries the simultaneous cluster as its
-# clust_id. Both ids are retained in clust_id_sim and clust_id_sub.
+# A gene family found by both methods is labelled "simultaneous & subsequent"
+# with the simultaneous clust_id; both ids kept in clust_id_sim and clust_id_sub
 
 sep_score <- " & "   # how a gene found by both methods is labelled
 
@@ -81,9 +76,7 @@ cat("  simultaneous:", gf_long[method == "simultaneous", uniqueN(clust_id)],
 
 fwrite(gf_long, paste0(outdir_dat, "/goldfinder_clusters_long.csv"))
 
-# simul_clust_fams.csv is still read by annotation_audit_supp_table.R as an
-# annotation column, so it is kept, now written from the same parse rather
-# than from a separate copy of this code.
+# used by annotation_audit_supp_table.R
 fwrite(gf_long[method == "simultaneous",
                .(assoc_cluster, gene_family, n_genes_assoc_cluster,
                  assc_type, score = method)],
@@ -95,9 +88,7 @@ fwrite(gf_long[method == "subsequent",
        paste0(outdir_dat, "/sub_clust_fams.csv"))
 
 # One row per gene family -------------------------------------------------
-# A gene found by both methods is collapsed rather than counted twice. It
-# keeps the simultaneous cluster, since that is the stronger evidence, and
-# the subsequent cluster is retained alongside it.
+# genes found by both methods keep the simultaneous cluster
 
 gf <- gf_long[, .(
   score        = paste(sort(unique(method)), collapse = sep_score),
@@ -131,10 +122,7 @@ gene_pvals <- fread(paste0(outdir_dat, "/gene_pvals_fdr.csv"),
                     select = c("gene_family", "freq", "seg_sites", "syn_sites",
                                "expected_S", "p_two", "p_bh"))
 
-# Direction of the departure, and whether it passed the FDR threshold. This
-# is what the network and D-statistic panels colour by. It must be derived
-# from the CURRENT p-values: the file shipped before this carried a column
-# pi_sel built from an earlier outlier set.
+# Direction of the departure, and whether it passed the FDR threshold
 gene_pvals[, sel_type := fifelse(seg_sites > expected_S,
                                     "balancing", "directional")]
 gene_pvals[, call := fcase(p_bh <= 0.05 & seg_sites > expected_S, "high",
@@ -145,8 +133,7 @@ setnames(gene_pvals, "freq", "freq")
 
 clean_coin_ags <- gene_pvals[gf, on = .(gene_family)]
 
-# Goldfinder ran on the whole pangenome, so some cluster members are not
-# set 1 AGs and have no neutrality test.
+# cluster members outside set 1 have no neutrality test
 cat("\nGoldfinder genes:", nrow(clean_coin_ags),
     "| with a neutrality test:", clean_coin_ags[!is.na(p_bh), .N], "\n")
 print(clean_coin_ags[!is.na(call), .(genes = .N), by = .(score, call)][order(score, call)])
@@ -154,11 +141,7 @@ print(clean_coin_ags[!is.na(call), .(genes = .N), by = .(score, call)][order(sco
 fwrite(clean_coin_ags, paste0(outdir_dat, "/clean_coin_ags.csv"))
 
 # Fisher's exact test: is coincidence associated with selection? ----------
-# Run overall, then separately for each direction against the
-# non-outliers. The two directions are opposite hypotheses, so pooling them
-# asks only whether a cluster member is unusual in either direction, and a
-# category enriched for both would cancel. Each direction is compared with
-# the NON-OUTLIERS, never with the opposite direction.
+# overall, then each direction against the non-outliers
 #
 # Over set 1 AGs above 5% frequency, as before.
 

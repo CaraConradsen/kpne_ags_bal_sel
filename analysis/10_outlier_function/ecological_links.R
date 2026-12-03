@@ -26,9 +26,9 @@ n <- sum(tab)
 V <- sqrt(chi / (n * (min(dim(tab)) - 1)))
 V
 
-# A. Host domain (GROUP) — Human 171 / Animal 68 / Environmental 21. Clean three-way split, no missing values. Binarise to Human vs non-human (171/89) if you want a single 2×2.
-# B. Hospital-associated vs non-hospital-associated (from TYPE) — "human hospital" 167 vs everything else 93. This is your headline example and the split is well-powered.
-# C. Disease 95 vs carriage 76 (72 hospital + 4 community); both arms well-powered.
+# A. Host domain (GROUP): Human 171, Animal 68, Environmental 21
+# B. Hospital-associated 167 vs non-hospital-associated 93 (from TYPE)
+# C. Disease 95 vs carriage 76 (72 hospital + 4 community)
 
 # Step 1 treeWAS ----------------------------------------------------------
 
@@ -67,7 +67,7 @@ storage.mode(snps) <- "integer"
 # phen <- setNames(spark_meta$hospital_assoc, spark_meta$id) 
 phen <- setNames(meta_carriage$carriage, meta_carriage$id) 
 
-# 3. Tree = your Gubbins recombination-corrected phylogeny
+# 3. Tree = Gubbins recombination-corrected phylogeny
 tree <- ape::read.tree("./input_data/goldfinder/pang_gub_tree.newick")
 
 sub_tree <- keep.tip(tree, meta_carriage$id)
