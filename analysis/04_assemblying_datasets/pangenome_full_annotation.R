@@ -183,9 +183,11 @@ pirate_anno <- merge(pirate_anno, eggnog[,.(gene_family, egng_cog )],
 n_genomes = length(unique(pirate_anno[, geno_id]))
 
 
-pirate_anno[, ag_type := fcase(freq < 0.99 * n_genomes & freq >=  0.95 * n_genomes, "soft",
-                               freq < 0.95 * n_genomes & freq >=  0.15 * n_genomes, "shell",
-                               freq < 0.15 * n_genomes, "cloud",
+# cloud <= 15%, shell > 15% and < 95%, soft-core >= 95% and < 99%, core >= 99%
+# Douglas & Shapiro (2024), adapted from Page et al. (2015)
+pirate_anno[, ag_type := fcase(freq <= 0.15 * n_genomes, "cloud",
+                               freq <  0.95 * n_genomes, "shell",
+                               freq <  0.99 * n_genomes, "soft",
                                default = "core")]
 
 

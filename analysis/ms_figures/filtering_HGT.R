@@ -77,7 +77,7 @@ axis(side = 2, at = 1500,
      labels = "Frequency")
 
 text(IQR_threshold,1500,
-     paste0("median \u00B1 3*IQR = ",
+     paste0("median + 3*IQR = ",
             sprintf("%1.2f", IQR_threshold)),
      pos = 4, col = "#4444FF", font=2,
      cex = 0.75)

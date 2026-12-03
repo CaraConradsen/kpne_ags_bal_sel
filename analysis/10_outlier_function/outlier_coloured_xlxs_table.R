@@ -132,7 +132,7 @@ dict_outliers <- data.table(
     "Direction of the outlier: high (S > E[S], excess synonymous diversity) or low (S < E[S], deficit)",
     "Synonymous nucleotide diversity (piS) across 4-fold and 2-fold degenerate sites",
     "Number of genomes carrying an intact copy (fission/fusion loci excluded)",
-    "Pangenome category from PIRATE frequency: core (>= 99%), soft (95-99%), shell (15-95%), cloud (< 15%)",
+    "Pangenome category from PIRATE frequency: core (>=99%), soft-core (>=95% and <99%), shell (>15% and <95%), cloud (<=15%)",
     "eggNOG COG functional category letter code(s)",
     "Gene name, or shortened product annotation where no gene name is assigned",
     "Consensus product annotation from PIRATE (Bakta)",
@@ -176,3 +176,4 @@ addStyle(wb, "BH corrected selection outliers", bold_header,
          rows = 1, cols = 1:ncol(outlier_ags), gridExpand = TRUE)
 
 saveWorkbook(wb, paste0(outdir_xlsx, "/outliers_ag.xlsx"), overwrite = TRUE)
+

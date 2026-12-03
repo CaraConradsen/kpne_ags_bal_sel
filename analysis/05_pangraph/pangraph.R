@@ -193,7 +193,7 @@ msu_mergers_dt <- rbindlist(lapply(MSU_mergers, function(x) {
 }), fill = TRUE)
 msu_mergers_dt$block_id = names(MSU_mergers)
 
-# fwrite(msu_mergers_dt, paste0(outdir_dat, "msu_mergers_dt.csv"))
+# fwrite(msu_mergers_dt, paste0(outdir_dat, "/msu_mergers_dt.csv"))
 
 msu_paths_dt <- rbindlist(lapply(MSU_paths, function(x) {
   data.table(

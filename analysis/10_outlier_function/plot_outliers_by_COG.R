@@ -25,9 +25,10 @@ cog_ag_types <- TRUE          # FALSE draws the pooled figure
 n_genomes <- 260
 
 # cloud <= 15%, shell > 15% and < 95%, soft-core >= 95%
-gene_pvals[, ag_type := fcase(freq * 100 <= 15 * n_genomes, "Cloud (≤15%)",
-                              freq * 100 <  95 * n_genomes, "Shell (>15% and <95%)",
-                              default = "Soft-core (≥95%)")]
+gene_pvals[, ag_type := fcase(freq <= 0.15 * n_genomes, "Cloud (≤15%)",
+                              freq <  0.95 * n_genomes, "Shell (>15% and <95%)",
+                              freq <  0.99 * n_genomes, "Soft-core (≥95% and <99%)",
+                              default = "Core (≥99%)")]
 
 # keep as an ordered factor: ag_type_cols and b_off are built from levels()
 gene_pvals[, ag_type := factor(ag_type, levels = c("Cloud (≤15%)",

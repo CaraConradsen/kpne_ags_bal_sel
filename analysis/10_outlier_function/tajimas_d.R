@@ -19,10 +19,10 @@ ag_tajima_stats <- foreach::foreach(ag = ag_fastas,
 
 stopCluster(cl)
 
-fwrite(ag_tajima_stats, paste0(outdir_dat, "ag_tajima_stats.csv"))
+fwrite(ag_tajima_stats, paste0(outdir_dat, "/ag_tajima_stats.csv"))
 
 gene_pvals <- fread(paste0(outdir_dat, "/gene_pvals_fdr.csv"))
-ag_tajima_stats <- fread(paste0(outdir_dat, "ag_tajima_stats.csv"))
+ag_tajima_stats <- fread(paste0(outdir_dat, "/ag_tajima_stats.csv"))
 trouble_children <- fread(paste0(outdir_dat, "/trouble_children.csv"))
 trouble_children <- merge(trouble_children,
                           gene_pvals, 
@@ -31,3 +31,4 @@ trouble_children <- merge(trouble_children,
 outliers_t <- merge(trouble_children,
                     ag_tajima_stats, 
                     by = "gene_family", all.x = TRUE)
+
