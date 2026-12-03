@@ -75,7 +75,11 @@ for (b in seq_len(length(breaks) - 1)) {
 
 var_convergence <- rbindlist(var_convergence)
 
+fwrite(var_convergence,  paste0(outdir_dat, "/var_convergence.csv"))
+
 # Plot --------------------------------------------------------------------
+# var_convergence <- fread(paste0(outdir_dat, "/var_convergence.csv"))
+
 
 draw_subtree_variance <- function(){
 
