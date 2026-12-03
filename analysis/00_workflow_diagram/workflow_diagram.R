@@ -107,7 +107,12 @@ if (length(start) == 1 && length(end) == 1) {
 html_dir <- "./docs"
 if (file.exists(html_dir)==FALSE) dir.create(html_dir)
 
-net_html <- tar_visnetwork(targets_only = TRUE, exclude = ends_with("_script"))
+net_html <- tar_visnetwork(targets_only = TRUE, outdated = FALSE,
+                           exclude = ends_with("_script"))
+
+unlink(file.path(html_dir, "index_files"), recursive = TRUE) # left by earlier runs
 
 htmlwidgets::saveWidget(net_html, file.path(normalizePath(html_dir), "index.html"),
                         selfcontained = TRUE, title = "kpne_ags workflow")
+
+unlink(file.path(html_dir, "index_files"), recursive = TRUE)
