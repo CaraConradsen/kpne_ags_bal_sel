@@ -87,7 +87,7 @@ with(curve_dt,
 # diag_dt[, ratio_lo := (mean_pi - 1.96 * se_pi) / exp_pi]
 # diag_dt[, ratio_hi := (mean_pi + 1.96 * se_pi) / exp_pi]
 # 
-# png(paste0(outdir_fig, "/interpolation_theta_diagnostics.png"),
+# png(paste0(outdir_fig, "/ms_png/interpolation_theta_diagnostics.png"),
 #     width = 30, height = 14, units = "cm", res = 300,
 #     pointsize = 12, type = "cairo")
 # par(mfrow = c(1, 2), mar = c(4, 4.5, 1.5, 0.5))

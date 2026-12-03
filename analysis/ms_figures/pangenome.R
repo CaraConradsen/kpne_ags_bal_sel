@@ -303,7 +303,7 @@ text(x = usr[1]+.1, y = usr[4], labels = "d",
 
 #PNG
 
-png(paste0(outdir_fig,"/core_pangenome_stats.png"),
+png(paste0(outdir_fig,"/ms_png/core_pangenome_stats.png"),
     width = 17, height = 21.7, units = "cm", res = 300,
     pointsize = 12, type = "cairo")
 

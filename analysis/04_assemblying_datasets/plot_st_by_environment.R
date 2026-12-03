@@ -94,7 +94,7 @@ bar_cols <- src_cols[rownames(st_mat)]
 
 # Plot -------------------------------------------------------------------------
 # 
-# png(paste0(outdir_fig, "/st_by_environment.png"),
+# png(paste0(outdir_fig, "/ms_png/st_by_environment.png"),
 #     width = 180, height = 95, units = "mm", res = 600,
 #     pointsize = 7, type = "cairo", family = "sans")
 par(mar = c(7,5, 0.5, 9.5), xpd = TRUE)

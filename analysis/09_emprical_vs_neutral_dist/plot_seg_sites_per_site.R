@@ -27,7 +27,7 @@ setorder(exp_curve, freq)
 # cex_pt <- 0.4 + 1.0 * (rank(gene_pvals$gene_length) / nrow(gene_pvals))
 
 # ---------------------------------------------------------------------------
-# png(paste0(outdir_fig,"/outliers_seg_sites_per_site.png"),
+# png(paste0(outdir_fig,"/ms_png/outliers_seg_sites_per_site.png"),
 #     width = 17, height = 13, units = "cm", res = 300,
 #     pointsize = 10, type = "cairo")
 
@@ -93,9 +93,9 @@ legend("topleft", expression(hat(italic("\u03B1")) == 2.89*","~hat(italic("\u03B
        bty = "n", cex = 0.9)
 
 # sanity checks (new)
-trouble_children = fread(paste0(outdir_dat, "/trouble_children.csv"))
+focal_outlier_ags = fread(paste0(outdir_dat, "/focal_outlier_ags.csv"))
 
-tc <- merge(trouble_children,
+tc <- merge(focal_outlier_ags,
             gene_pvals[, .(gene_family, s_per_site, freq)],
             by = "gene_family", all.x = TRUE)
 

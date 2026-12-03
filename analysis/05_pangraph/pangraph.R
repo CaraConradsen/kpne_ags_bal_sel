@@ -331,7 +331,7 @@ for (i in core_gub_tree_geno$tip.label) {#unique(msu_plot$geno_id)
 
 #PNG
 
-png(filename = paste0(outdir_fig, "/msu_260_genos.png"),
+png(filename = paste0(outdir_fig, "/ms_png/msu_260_genos.png"),
     width = 14.27,height = 23.38,
     units = "in",res = 300)
 
@@ -368,7 +368,7 @@ sq_size <- 1       # both width and height = 1
 focal_geno = c("SPARK_1867_C1","SPARK_1006_C1",
                unordered_msu_genos, "SPARK_587_C1")
 
-# png(filename = paste0(outdir_fig, "/msu_subset260_unordered_msu_labelled.png"),
+# png(filename = paste0(outdir_fig, "/ms_png/msu_subset260_unordered_msu_labelled.png"),
 #     width = 9.69, height = 10.74, type = "cairo",
 #     units = "in",res = 300)
 
@@ -482,7 +482,7 @@ for (i in sub_tree$tip.label) {
 
 #PNG
 
-png(filename = paste0(outdir_fig, "/msu_subset260_unordered_msu.png"),
+png(filename = paste0(outdir_fig, "/ms_png/msu_subset260_unordered_msu.png"),
     width = 10.29, height = 10.74, type = "cairo",
     units = "in",res = 300)
 

@@ -6,21 +6,19 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=90G
 #SBATCH --time=09:00:00
-#SBATCH --account=m.vos
+#SBATCH --account=<account>
 #SBATCH --array=0-0
 #SBATCH --output=run_msprime_sweep_%A_%a.out
 #SBATCH --error=run_msprime_sweep_%A_%a.err
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=cc1376@exeter.ac.uk
 
-WORKDIR=/nobackup/beegfs/workspace/cc1376/run_msprime
+WORKDIR=/path/to/workspace/run_msprime
 cd "$WORKDIR" || exit 1
 export OUTDIR_DAT="$WORKDIR"
 
 # --- growth rates, in coalescent units -----------------------------------
 # index 0 : generic expansion   -- placeholder, choose your own value
 # index 1 : calibrated          -- from calibrate_growth_rate.py --target 0.65
-ALPHAS=(2.88)
+ALPHAS=(2.89)
 ALPHA=${ALPHAS[$SLURM_ARRAY_TASK_ID]}
 
 if [ "$ALPHA" = "999" ]; then
@@ -30,7 +28,7 @@ if [ "$ALPHA" = "999" ]; then
 fi
 
 # --- environment ---------------------------------------------------------
-module load cc1376/msprime/0.4.0
+module load msprime/0.4.0
 
 # Fail fast if the compute node resolves the module differently to the
 # login node, or if the msprime API is 0.x rather than 1.x.

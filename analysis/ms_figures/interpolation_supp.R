@@ -16,7 +16,7 @@ source("./analysis/08_msprime_sim_alpha_theta/plot_theta_interpolation.R")
 
 #PNG
 
-png(paste0(outdir_fig,"/interpolation_alpha_&_theta.png"),
+png(paste0(outdir_fig,"/ms_png/interpolation_alpha_&_theta.png"),
     width = 180, height = 80, units = "mm", res = 600,
     pointsize = 12, type = "cairo", family = "sans")
 

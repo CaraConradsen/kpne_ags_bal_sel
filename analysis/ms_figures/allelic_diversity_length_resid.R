@@ -282,7 +282,7 @@ draw_allelic_diversity_resid <- function(){
 
 #PNG
 
-png(paste0(outdir_fig, "/allelic_diversity_length_resid.png"),
+png(paste0(outdir_fig, "/ms_png/allelic_diversity_length_resid.png"),
     width = 180, height = 170, units = "mm", res = 600,
     pointsize = 7, type = "cairo")
 

@@ -234,7 +234,7 @@ close.screen(all.screens=TRUE)
 
 #PNG
 
-png(paste0(outdir_fig,"/filtering_plot.png"),
+png(paste0(outdir_fig,"/ms_png/filtering_plot.png"),
     width = 16, height = 18.5, units = "cm", res = 300,
     pointsize = 11, type = "cairo")
 

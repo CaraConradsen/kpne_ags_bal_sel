@@ -348,7 +348,7 @@ if (isTRUE(make_fig)) {
 
   #PNG
 
-  png(paste0(outdir_fig, "/goldfinder_cluster_sides.png"),
+  png(paste0(outdir_fig, "/ms_png/goldfinder_cluster_sides.png"),
       width = 32, height = 3.6 + 0.40 * nmax, units = "cm", res = 300,
       pointsize = 12, type = "cairo")
 

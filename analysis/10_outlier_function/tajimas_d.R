@@ -23,12 +23,12 @@ fwrite(ag_tajima_stats, paste0(outdir_dat, "/ag_tajima_stats.csv"))
 
 gene_pvals <- fread(paste0(outdir_dat, "/gene_pvals_fdr.csv"))
 ag_tajima_stats <- fread(paste0(outdir_dat, "/ag_tajima_stats.csv"))
-trouble_children <- fread(paste0(outdir_dat, "/trouble_children.csv"))
-trouble_children <- merge(trouble_children,
+focal_outlier_ags <- fread(paste0(outdir_dat, "/focal_outlier_ags.csv"))
+focal_outlier_ags <- merge(focal_outlier_ags,
                           gene_pvals, 
                           by = "gene_family", all.x = TRUE)
 
-outliers_t <- merge(trouble_children,
+outliers_t <- merge(focal_outlier_ags,
                     ag_tajima_stats, 
                     by = "gene_family", all.x = TRUE)
 

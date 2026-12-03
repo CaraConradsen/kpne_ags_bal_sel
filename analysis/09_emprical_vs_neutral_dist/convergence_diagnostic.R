@@ -2,7 +2,7 @@
 
 # Stabilising the variance ------------------------------------------------
 file_out_name = paste0(outdir_dat, "/neutral_sim_260_ntree_1000000.csv")
-# res <- fread(file_out_name)
+res <- fread(file_out_name)
 
 
 # For each frequency class k, compute variance of subtree_br_len
@@ -126,7 +126,7 @@ legend("bottom",
 
 #PNG
 
-png(paste0(outdir_fig,"/variance_of_subtree_variance.png"),
+png(paste0(outdir_fig,"/ms_png/variance_of_subtree_variance.png"),
 width = 15.9, height = 9.25, units = "cm", res = 300,
 pointsize = 12, type = "cairo")
 

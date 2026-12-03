@@ -76,7 +76,6 @@ cat("  simultaneous:", gf_long[method == "simultaneous", uniqueN(clust_id)],
 
 fwrite(gf_long, paste0(outdir_dat, "/goldfinder_clusters_long.csv"))
 
-# used by annotation_audit_supp_table.R
 fwrite(gf_long[method == "simultaneous",
                .(assoc_cluster, gene_family, n_genes_assoc_cluster,
                  assc_type, score = method)],

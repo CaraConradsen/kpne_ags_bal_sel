@@ -219,7 +219,7 @@ text(0.12,0.09, "Watterson's θS ~ πS",
 
 #PNG
 
-png(paste0(outdir_fig,"/2Nmu_estimators.png"),
+png(paste0(outdir_fig,"/ms_png/2Nmu_estimators.png"),
     width = 13, height = 15, units = "cm", res = 300,
     pointsize = 14, type = "cairo")
 

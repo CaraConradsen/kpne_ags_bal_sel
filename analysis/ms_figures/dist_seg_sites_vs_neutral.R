@@ -36,7 +36,7 @@ close.screen(all.screens=TRUE)
 
 #PNG
 
-png(paste0(outdir_fig,"/dist_seg_sites_vs_neutral.png"),
+png(paste0(outdir_fig,"/ms_png/dist_seg_sites_vs_neutral.png"),
     width = 180, height = 85, units = "mm", res = 600,
     pointsize = 7, type = "cairo", family = "sans",
     symbolfamily = cairoSymbolFont("Arial", usePUA = FALSE)) 

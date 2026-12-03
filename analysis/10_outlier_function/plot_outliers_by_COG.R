@@ -539,7 +539,7 @@ if (cog_ag_types) {
 
 #PNG
 
-png(paste0(outdir_fig, "/piS_theta_cog_by_ag_type_set_1.png"),
+png(paste0(outdir_fig, "/ms_png/piS_theta_cog_by_ag_type_set_1.png"),
     width = 180, height = 125,
     units = "mm", res = 300,
     pointsize = 7, type = "cairo")

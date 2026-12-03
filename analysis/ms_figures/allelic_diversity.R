@@ -74,7 +74,7 @@ allele_stats <- gene_pvals[allele_stats, on = .(gene_family)]
 allele_stats[focal_dt, on = .(gene_family), `:=`(short = i.short, label = i.label)]
 
 # highlighted genes, as in dist_seg_sites_vs_neutral.R
-tc <- fread(paste0(outdir_dat, "/trouble_children.csv"),
+tc <- fread(paste0(outdir_dat, "/focal_outlier_ags.csv"),
             select = c("gene_family", "consensus_gene_name"))
 allele_stats[, hl_short := NA_character_]
 allele_stats[tc, on = .(gene_family), hl_short := i.consensus_gene_name]
@@ -289,7 +289,7 @@ draw_allelic_diversity <- function(){
 
 #PNG
 
-png(paste0(outdir_fig, "/allelic_diversity.png"),
+png(paste0(outdir_fig, "/ms_png/allelic_diversity.png"),
     width = 183, height = 170, units = "mm", res = 600,
     pointsize = 7, type = "cairo")
 

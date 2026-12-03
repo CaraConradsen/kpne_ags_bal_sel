@@ -205,7 +205,7 @@ close.screen(all.screens = TRUE)
 
 #PNG
 
-png(paste0(outdir_fig, "/goldfinder_cluster_sides_supp.png"),
+png(paste0(outdir_fig, "/ms_png/goldfinder_cluster_sides_supp.png"),
     width = 32, height = 31, units = "cm", res = 300, pointsize = 12,
     type = "cairo")
 

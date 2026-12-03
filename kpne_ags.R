@@ -7,11 +7,11 @@
 # To investigate accessory genes (AGs) in Klebsiella pneumonia
 
 # This script sources each step of the analysis in order.
+# The same steps are tracked as a targets pipeline in _targets.R
+# (targets::tar_make()).
 
 # Environment set-up ####
 # Load in dependencies and create subdirectories
-
-# import vcf R scripts from the analysis subdirectory
 invisible(# removes verbose warnings
   AG_analysis <- list.files("./analysis/general", 
                              full.names = T,
@@ -25,15 +25,7 @@ invisible(sapply(
 # library(remotes)
 # remotes::install_version("rlang", version = "1.1.2")
 # remotes::install_version("dplyr", version = "1.1.3")
-# Package dependencies
-# this function attaches libraries, but also checks and installs missing packages
-packages <- c("ape","Biostrings","BSgenome", "doParallel","data.table", "castor", "MASS", "yyjsonr",
-              "eulerr","foreach","GenomicRanges","gUtils","ggnewscale", "RCy3", "pBrackets","png",
-              "msaR","shape", "ade4", "genoPlotR","MASS","phangorn","plotrix","VennDiagram", "plotrix",
-              "ggiraph","htmlwidgets","igraph", "jsonlite","plyranges","pegas", "phyloseq", "psych",
-              "phytools","RColorBrewer","rtracklayer", "seqinr","stats","stringr", "vegan",
-              "vioplot", "homoplasyFinder", "grid", "gridBase", "eulerr", "xlsx","caper",
-              "openxlsx", "beeswarm", "dendextend", "treeWAS", "trackViewer", "parallel")
+# Package dependencies are listed in ./analysis/general/packages.R
 
 
 # load in functions, uses BiocManager::install which handles both 
@@ -66,6 +58,9 @@ if (file.exists(paste0(outdir_fig, "/ms_eps"))==FALSE){
 }
 if (file.exists(paste0(outdir_fig, "/ms_pdf"))==FALSE){
   dir.create(paste0(outdir_fig, "/ms_pdf"), recursive = TRUE)
+}
+if (file.exists(paste0(outdir_fig, "/ms_png"))==FALSE){
+  dir.create(paste0(outdir_fig, "/ms_png"), recursive = TRUE)
 }
 
 # Steps wrapped in if (FALSE) call external software (WSL, msprime), read data
@@ -109,56 +104,41 @@ if (FALSE) {
 }
 
 # 9. Empirical vs neutral distribution ####
-# HPC: run_neutral_expectation.sh runs neutral_expectation_hpc.R,
+# HPC: shell_scripts/run_neutral_expectation.sh runs neutral_expectation_hpc.R,
 # run_theta_grid.sh runs neutral_expectation_hpc_theta_grid.R
+if (FALSE) {
+  source("./analysis/09_emprical_vs_neutral_dist/simulate_genealogies_rcoal.R") # ~3.5 h
+}
 source("./analysis/09_emprical_vs_neutral_dist/convergence_diagnostic.R")
 source("./analysis/09_emprical_vs_neutral_dist/fdr_correction.R")
-source("./analysis/09_emprical_vs_neutral_dist/detection_power.R")
 source("./analysis/09_emprical_vs_neutral_dist/back_of_the_env_generations.R")
 
 # 10. Outlier function ####
 #               Goldfinder co-occurrence ####
 source("./analysis/10_outlier_function/goldfinder.R")
-source("./analysis/10_outlier_function/goldfinder_D_stat.R")
 source("./analysis/10_outlier_function/goldfinder_catepillar_plot.R")
 
-#               Alleles by ST and environment ####
+#               Alleles by ST ####
 source("./analysis/10_outlier_function/ags_alleles_by_ST.R")
-source("./analysis/10_outlier_function/ags_alleles_by_env.R")
 
 #               Function and ecology ####
 source("./analysis/10_outlier_function/cog_enrichment_fisher.R")
-source("./analysis/10_outlier_function/plot_outliers_by_COG.R")
-source("./analysis/10_outlier_function/tajimas_d.R")
-source("./analysis/10_outlier_function/ecological_links_v2.R")
-# source("./analysis/10_outlier_function/ecological_links.R")
+source("./analysis/10_outlier_function/ecological_links.R")    # Cramer's V
+source("./analysis/10_outlier_function/ecological_links_v2.R") # treeWAS
 
-#               Supplementary tables ####
-source("./analysis/10_outlier_function/annotation_audit_supp_table.R")
-source("./analysis/10_outlier_function/outlier_supp_table.R")
+#               Supplementary Table 1 ####
 source("./analysis/10_outlier_function/outlier_coloured_xlxs_table.R")
 
-# 11. piN and segregating sites ####
-source("./analysis/11_piN_estimates_seg_sites/obs_ag_vals.R")
-
-# 12. Gene loss ####
-source("./analysis/12_gene_loss/ag_absence_from_core_blocks.R")
-source("./analysis/12_gene_loss/fis_fus_loss_of_function.R")
-source("./analysis/12_gene_loss/lof_corrected_k.R")
-source("./analysis/12_gene_loss/mges_vs_lofs_pseudogenes.R")
-
-# Manuscript figures ####
-source("./analysis/ms_figures/pangenome.R")
-source("./analysis/ms_figures/filtering_HGT.R")
-source("./analysis/ms_figures/dist_seg_sites_vs_neutral.R")
-source("./analysis/ms_figures/allelic_diversity.R")
-source("./analysis/ms_figures/compare_synteny_blocks.R")
+# Main figures ####
+source("./analysis/ms_figures/filtering_HGT.R")                   # Fig. 1
+source("./analysis/ms_figures/dist_seg_sites_vs_neutral.R")       # Fig. 2
+source("./analysis/10_outlier_function/plot_outliers_by_COG.R")   # Fig. 3
+source("./analysis/ms_figures/allelic_diversity.R")               # Fig. 4
 
 #               Supplementary figures ####
-source("./analysis/ms_figures/interpolation_supp.R")
-source("./analysis/ms_figures/gambins_plot_parsimony_supp.R")
-source("./analysis/ms_figures/goldfinder_ms_supp_picute.R")
-source("./analysis/ms_figures/goldfinder_cluster_sides_supp.R")
-source("./analysis/ms_figures/allelic_diversity_length_resid.R")
-source("./analysis/11_piN_estimates_seg_sites/piN_H_piS.R")      # needs ag_allele_stats.csv
-source("./analysis/11_piN_estimates_seg_sites/piN_H_piS_resid.R")
+source("./analysis/ms_figures/pangenome.R")                       # Fig. S1
+# Fig. S2: 05_pangraph/pangraph.R, Fig. S3: convergence_diagnostic.R
+source("./analysis/ms_figures/interpolation_supp.R")              # Fig. S4
+source("./analysis/ms_figures/detection_power.R")                 # Fig. S5
+source("./analysis/ms_figures/goldfinder_cluster_sides_supp.R")   # Fig. S6
+source("./analysis/ms_figures/allelic_diversity_length_resid.R")  # Fig. S7

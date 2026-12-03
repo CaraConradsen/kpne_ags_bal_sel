@@ -89,7 +89,7 @@ gene_pvals_alpha[ci_summary, on = c("alpha","freq"),
 
 # Plot --------------------------------------------------------------------
 
-# png(paste0(outdir_fig,"/demography_2.0.png"),
+# png(paste0(outdir_fig,"/ms_png/demography_2.0.png"),
 #     width = 25.7, height = 9.4, units = "cm", res = 300,
 #     pointsize = 12, type = "cairo")
 
