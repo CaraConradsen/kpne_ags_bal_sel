@@ -36,6 +36,8 @@ If you use this code in your work, please cite our preprint:
 
 ![Methods pipeline](analysis/00_workflow_diagram/methods_pipeline.svg)
 
+**Pipeline to identify accessory genes ('AGs') under balancing selection in *Klebsiella pneumoniae*.** The diagram illustrates the computational pipeline used to identify, annotate, and analyse AGs across 412 hybrid genome assemblies (260 after removing clonal isolates), incorporating R, Linux, and Python programs (R-based steps indicated with `R:`, all others run from the command line). Major analysis stages are grouped and colour-coded as follows: databases used to identify mobile genetic elements, grey; pangenome construction, red; detection of syntenic accessory genes, green; phylogenetic tree reconstruction, yellow; removal of multiply introduced AGs, purple; establishment of neutral and empirical AG distributions, blue; and, functional analysis of outlier genes, orange.
+
 ### Code
 
 Generated from `_targets.R` by `analysis/00_workflow_diagram/workflow_diagram.R`. Dashed boxes are inputs made outside R (WSL, HPC) or curated files. An interactive version is at [caraconradsen.github.io/kpne_ags](https://caraconradsen.github.io/kpne_ags/).
