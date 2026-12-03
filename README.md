@@ -91,7 +91,7 @@ Figures are written to `output/figures/ms_png`, `ms_pdf` and `ms_eps`.
 
 ### Code
 
-Generated from `_targets.R` by `analysis/00_workflow_diagram/workflow_diagram.R`. Dashed boxes are inputs made outside R (WSL, HPC) or curated files. An interactive version is at [caraconradsen.github.io/kpne_ags](https://caraconradsen.github.io/kpne_ags/).
+Generated from `_targets.R` by `analysis/00_workflow_diagram/workflow_diagram.R`. Dashed boxes are inputs made outside R (WSL, HPC) or curated files. An interactive version is at [caraconradsen.github.io/kpne_ags_bal_sel](https://caraconradsen.github.io/kpne_ags_bal_sel/).
 
 <!-- workflow start -->
 ```mermaid

@@ -101,7 +101,7 @@ if (length(start) == 1 && length(end) == 1) {
 
 
 # Interactive network for GitHub Pages ------------------------------------
-# docs/index.html is served at https://caraconradsen.github.io/kpne_ags/
+# docs/index.html is served at https://caraconradsen.github.io/kpne_ags_bal_sel/
 # needs visNetwork and pandoc (bundled with RStudio)
 
 html_dir <- "./docs"
@@ -113,6 +113,6 @@ net_html <- tar_visnetwork(targets_only = TRUE, outdated = FALSE,
 unlink(file.path(html_dir, "index_files"), recursive = TRUE) # left by earlier runs
 
 htmlwidgets::saveWidget(net_html, file.path(normalizePath(html_dir), "index.html"),
-                        selfcontained = TRUE, title = "kpne_ags workflow")
+                        selfcontained = TRUE, title = "kpne_ags_bal_sel workflow")
 
 unlink(file.path(html_dir, "index_files"), recursive = TRUE)
