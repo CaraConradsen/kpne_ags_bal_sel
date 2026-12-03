@@ -331,25 +331,25 @@ for (i in core_gub_tree_geno$tip.label) {#unique(msu_plot$geno_id)
 
 #PNG
 
-png(filename = paste0(outdir_fig, "/ms_png/msu_260_genos.png"),
+png(filename = paste0(outdir_fig, "/msu_260_genos.png"),
     width = 14.27,height = 23.38,
     units = "in",res = 300)
 
 draw_msu_260(); dev.off()
-
-#PDF
-
-cairo_pdf(paste0(outdir_fig, "/ms_pdf/msu_260_genos.pdf"),
-          width = 14.27, height = 23.38, family = "Arial")
-
-draw_msu_260(); dev.off()
-
-#EPS
-
-cairo_ps(paste0(outdir_fig, "/ms_eps/msu_260_genos.eps"),
-         width = 14.27, height = 23.38, family = "Arial")
-
-draw_msu_260(); dev.off()
+# 
+# #PDF
+# 
+# cairo_pdf(paste0(outdir_fig, "/msu_260_genos.pdf"),
+#           width = 14.27, height = 23.38, family = "Arial")
+# 
+# draw_msu_260(); dev.off()
+# 
+# #EPS
+# 
+# cairo_ps(paste0(outdir_fig, "msu_260_genos.eps"),
+#          width = 14.27, height = 23.38, family = "Arial")
+# 
+# draw_msu_260(); dev.off()
 
 # Plot to closer inspect novel genome order ------------------------------------------
 

@@ -53,8 +53,10 @@ mk_col <- c(wzm = "#7F5BA8", wbbM = "#2E8B57", chrA = "#C45CA0")
 
 # panel letter in the top margin
 panel_tag <- function(tag, dx = 0.11, line = 0.3) {
-  u <- par("usr")
-  mtext(tag, side = 3, line = line, at = u[1] - diff(u[1:2]) * dx,
+  u  <- par("usr")
+  at <- u[1] - diff(u[1:2]) * dx
+  if (par("xlog")) at <- 10^at   # mtext takes data units on a log axis
+  mtext(tag, side = 3, line = line, at = at,
         adj = 0, font = 2, cex = 1.15, xpd = NA)
 }
 

@@ -18,7 +18,7 @@ split.screen(rbind(c(0, 0.35, 0, 1),
 screen(1)
 
 source("./analysis/09_emprical_vs_neutral_dist/plot_alpha_effect.R")
-mtext("a", side = 3, adj = -0.4, font = 2)
+mtext("a", side = 3, adj = -0.29, font = 2)
 
 close.screen(1)
 
